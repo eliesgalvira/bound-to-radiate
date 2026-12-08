@@ -3,6 +3,7 @@ import { Chip, Segmented, SliderControl } from '@/components/controls.tsx'
 import { MathText } from '@/components/MathText.tsx'
 import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
 import { FigureShell, Readout } from '@/components/figures/FigureShell.tsx'
+import { loadFromPolarDrag } from '@/components/figures/polar-geometry.ts'
 import { PolarPlane } from '@/components/figures/PolarPlane.tsx'
 import {
   defaultLineState,
@@ -302,7 +303,7 @@ function StandingWaveWorkbench({
             const zL = impedanceFromReflection(solution.rhoL, z0)
             set({
               z0,
-              ...(Number.isFinite(zL.re)
+              ...(Number.isFinite(zL.re) && Number.isFinite(zL.im)
                 ? { rl: Math.max(0, zL.re), xl: zL.im }
                 : {}),
             })
@@ -362,13 +363,7 @@ function StandingWaveWorkbench({
               alphaPerWl={alphaPerWl}
               probeWl={state.probeWl}
               onLoadChange={(rho) => {
-                const zL = impedanceFromReflection(rho, state.z0)
-                if (Number.isFinite(zL.re) && Number.isFinite(zL.im)) {
-                  set({
-                    rl: Math.min(300, Math.max(0, zL.re)),
-                    xl: Math.min(200, Math.max(-200, zL.im)),
-                  })
-                }
+                set(loadFromPolarDrag(rho, state.z0))
               }}
               onProbeChange={(probeWl) => {
                 set({ probeWl })
@@ -378,7 +373,7 @@ function StandingWaveWorkbench({
         </div>
         <div className="p-3 sm:p-4">
           <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-            Voltage along the line, |V(z)|
+            Voltage along the line, {playing ? 'v(z, t) and ±|V(z)|' : '|V(z)|'}
           </p>
           <EnvelopePlot
             solution={solution}

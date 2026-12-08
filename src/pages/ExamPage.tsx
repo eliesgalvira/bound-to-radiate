@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { SliderControl } from '@/components/controls.tsx'
 import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
 import { PlaneMarks } from '@/components/figures/PlaneMarks.tsx'
 import { PolarPlane } from '@/components/figures/PolarPlane.tsx'
 import { MathBlock, MathText } from '@/components/MathText.tsx'
 import { type WorkedProblem, workedProblems } from '@/content/problems.ts'
 import { solveLine } from '@/domain/lines/sinusoidal.ts'
+import { fixed } from '@/lib/format.ts'
 import { cn } from '@/lib/utils.ts'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
 
@@ -198,6 +200,21 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
               unit={problem.circuit.amplitude === 'rms' ? 'V rms' : 'V peak'}
               generatorLabel={problem.generatorLabel}
               loadLabel="load, z = 0"
+            />
+          </div>
+        </div>
+        <div className="border-t border-border px-4 py-4 sm:px-5">
+          <div className="max-w-md">
+            <SliderControl
+              label="Probe position $z$"
+              value={probeWl}
+              min={0}
+              max={problem.circuit.lengthWl}
+              step={0.0025}
+              display={probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
+              onChange={(wl) => {
+                setProbe({ step: stepIndex, wl })
+              }}
             />
           </div>
         </div>

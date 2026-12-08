@@ -1,7 +1,11 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Plot } from '@/components/figures/Plot.tsx'
-import { PLANE, planePoint } from '@/components/figures/polar-geometry.ts'
+import {
+  clampDragRho,
+  PLANE,
+  planePoint,
+} from '@/components/figures/polar-geometry.ts'
 import { Sub } from '@/components/figures/svg-text.tsx'
 import { abs, arg, complex, type Complex } from '@/domain/lines/complex.ts'
 import { reflectionAt } from '@/domain/lines/sinusoidal.ts'
@@ -87,15 +91,7 @@ function PolarPlane({
       return
     }
     if (current.target === 'load' && onLoadChange !== undefined) {
-      const magnitude = Math.min(1, abs(point))
-      onLoadChange(
-        magnitude < 0.02
-          ? complex(0)
-          : complex(
-              (point.re / abs(point)) * magnitude,
-              (point.im / abs(point)) * magnitude,
-            ),
-      )
+      onLoadChange(clampDragRho(point))
     } else if (current.target === 'probe' && onProbeChange !== undefined) {
       // Turning the pointer clockwise walks toward the generator: 720° per λ.
       let delta = angle - current.angle

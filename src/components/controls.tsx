@@ -29,6 +29,7 @@ function SliderControl({
   disabled = false,
 }: SliderControlProps) {
   const id = useId()
+  const clamped = Math.min(max, Math.max(min, value))
   return (
     <div className={cn('min-w-0', disabled && 'opacity-45')}>
       <div className="flex items-baseline justify-between gap-3">
@@ -49,7 +50,7 @@ function SliderControl({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={clamped}
         disabled={disabled}
         aria-valuetext={display}
         onChange={(event) => {

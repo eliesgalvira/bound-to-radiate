@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { envelopeYScale } from '@/components/figures/envelope-geometry.ts'
 import { Plot } from '@/components/figures/Plot.tsx'
 import { Sub, Sup } from '@/components/figures/svg-text.tsx'
 import { abs } from '@/domain/lines/complex.ts'
@@ -26,21 +27,6 @@ type EnvelopePlotProps = {
   readonly unit: string
   readonly generatorLabel: string
   readonly loadLabel: string
-}
-
-/** A round tick step (1, 2, 2.5 or 5 times a power of ten) giving 3 to 5 ticks. */
-function niceStep(value: number) {
-  if (value <= 0 || !Number.isFinite(value)) {
-    return 0.25
-  }
-  const raw = value / 4
-  const power = 10 ** Math.floor(Math.log10(raw))
-  for (const step of [1, 2, 2.5, 5, 10]) {
-    if (raw <= step * power * 1.0001) {
-      return step * power
-    }
-  }
-  return 10 * power
 }
 
 /** A wavelength fraction as a label: −λ/4, −3λ/2, −0.35λ. */
@@ -72,14 +58,15 @@ function EnvelopePlot({
   const narrow = useNarrow()
   const W = narrow ? 430 : 640
   const H = narrow ? 396 : 380
-  const PAD_L = narrow ? 40 : 44
+  const PAD_L = narrow ? 46 : 48
   const PAD_R = narrow ? 96 : 92
   const lengthWl = Math.max(solution.circuit.lengthWl, 1e-6)
   const samples = Math.max(120, Math.ceil(lengthWl * 240))
   const points = envelope(solution, samples)
   const vMax = Math.max(...points.map((p) => Math.max(abs(p.v), abs(p.vPlus))))
-  const yStep = niceStep(vMax * 1.05)
-  const yTop = Math.ceil((vMax * 1.05) / yStep) * yStep
+  const symmetric = omegaT !== null
+  const { yTicks, yOf } = envelopeYScale(vMax, symmetric, TOP, BOTTOM)
+  const zeroY = yOf(0)
   const xOf = (dWl: number) =>
     PAD_L + (W - PAD_L - PAD_R) * (1 - dWl / lengthWl)
   const dOf = (x: number) =>
@@ -87,7 +74,6 @@ function EnvelopePlot({
       lengthWl,
       Math.max(0, (1 - (x - PAD_L) / (W - PAD_L - PAD_R)) * lengthWl),
     )
-  const yOf = (v: number) => BOTTOM - ((BOTTOM - TOP) * v) / yTop
   const path = (pick: (index: number) => number) =>
     `M${points
       .map(
@@ -96,18 +82,21 @@ function EnvelopePlot({
       .join('L')}`
 
   const total = path((i) => abs(points[i]?.v ?? { re: 0, im: 0 }))
+  const mirrorTotal = symmetric
+    ? path((i) => -abs(points[i]?.v ?? { re: 0, im: 0 }))
+    : null
   const incident = path((i) => abs(points[i]?.vPlus ?? { re: 0, im: 0 }))
   const reflected = path((i) => abs(points[i]?.vMinus ?? { re: 0, im: 0 }))
-  const area = `${total}L${xOf(lengthWl)},${BOTTOM}L${xOf(0)},${BOTTOM}Z`
+  const area = symmetric
+    ? `${total}L${[...points]
+        .reverse()
+        .map((p) => `${xOf(p.dWl).toFixed(2)},${yOf(-abs(p.v)).toFixed(2)}`)
+        .join('L')}Z`
+    : `${total}L${xOf(lengthWl)},${zeroY}L${xOf(0)},${zeroY}Z`
   const wave =
     omegaT === null
       ? null
-      : `M${points
-          .map((p) => {
-            const v = instantaneous(p.v, omegaT)
-            return `${xOf(p.dWl).toFixed(2)},${(BOTTOM - ((BOTTOM - TOP) * (v + yTop)) / (2 * yTop)).toFixed(2)}`
-          })
-          .join('L')}`
+      : path((i) => instantaneous(points[i]?.v ?? { re: 0, im: 0 }, omegaT))
 
   const probe = pointAt(solution, probeWl)
   const probeX = xOf(probeWl)
@@ -123,10 +112,6 @@ function EnvelopePlot({
   const quarterTicks = Array.from(
     { length: Math.floor(lengthWl * 4 + 1e-6) + 1 },
     (_, index) => index / 4,
-  )
-  const yTicks = Array.from(
-    { length: Math.round(yTop / yStep) + 1 },
-    (_, index) => index * yStep,
   )
 
   const drag = useRef(false)
@@ -156,7 +141,7 @@ function EnvelopePlot({
           x1={x1}
           x2={x1}
           y1={y + 4}
-          y2={BOTTOM}
+          y2={zeroY}
           className="stroke-border-strong"
           strokeDasharray="2 3"
         />
@@ -164,7 +149,7 @@ function EnvelopePlot({
           x1={x2}
           x2={x2}
           y1={y + 4}
-          y2={BOTTOM}
+          y2={zeroY}
           className="stroke-border-strong"
           strokeDasharray="2 3"
         />
@@ -206,7 +191,7 @@ function EnvelopePlot({
             x2={W - PAD_R}
             y1={yOf(v)}
             y2={yOf(v)}
-            className="stroke-border"
+            className={v === 0 ? 'stroke-hardware' : 'stroke-border'}
             strokeWidth={v === 0 ? 1.2 : 0.8}
           />
           <text
@@ -249,12 +234,21 @@ function EnvelopePlot({
 
       {/* The standing wave and the two travelling waves it is made of. */}
       <path d={area} className="fill-total/[0.05]" />
+      {mirrorTotal !== null ? (
+        <path
+          d={mirrorTotal}
+          fill="none"
+          className="stroke-total/35"
+          strokeWidth={1.3}
+          strokeDasharray="4 3"
+        />
+      ) : null}
       {wave !== null ? (
         <path
           d={wave}
           fill="none"
-          className="stroke-total/45"
-          strokeWidth={1.2}
+          className="stroke-total/70"
+          strokeWidth={1.5}
         />
       ) : null}
       <path
@@ -279,7 +273,12 @@ function EnvelopePlot({
           return null
         }
         const labels = [
-          { key: 'v', y: yOf(abs(end.v)), cls: 'fill-total', text: <>|V|</> },
+          {
+            key: 'v',
+            y: yOf(abs(end.v)),
+            cls: 'fill-total',
+            text: <>{symmetric ? '+|V|' : '|V|'}</>,
+          },
           {
             key: 'p',
             y: yOf(abs(end.vPlus)),
@@ -300,13 +299,24 @@ function EnvelopePlot({
               </>
             ),
           },
+          ...(symmetric
+            ? [
+                {
+                  key: 'mv',
+                  y: yOf(-abs(end.v)),
+                  cls: 'fill-muted-foreground',
+                  text: <>−|V|</>,
+                },
+              ]
+            : []),
         ].sort((a, b) => a.y - b.y)
-        // Keep labels at least 18 units apart.
+        // Keep labels at least 16 units apart (18 in unipolar mode).
+        const minGap = symmetric ? 16 : 18
         for (let index = 1; index < labels.length; index += 1) {
           const previous = labels[index - 1]
           const current = labels[index]
           if (previous !== undefined && current !== undefined) {
-            current.y = Math.max(current.y, previous.y + 18)
+            current.y = Math.max(current.y, previous.y + minGap)
           }
         }
         return labels.map((label) => (

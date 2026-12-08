@@ -44,6 +44,7 @@ describe('every page renders with its figure', () => {
       const html = render(`/exams/${id}`)
       expect(html).toContain(problem.steps[0]?.title ?? '?')
       expect(html).toContain('lang="ca"')
+      expect(html).toContain('type="range"')
     },
   )
 })
