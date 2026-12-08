@@ -18,7 +18,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '01',
     title: 'Phasors, power and decibels',
     tagline:
-      'A delay becomes a phase, and volts on a known resistance become dBm.',
+      'A time delay becomes a phase shift, and voltage across a resistance becomes power in dBm.',
     tema: 'Tema 1',
     weight: '19 % of midterm points',
     path: null,
@@ -26,7 +26,8 @@ export const units: ReadonlyArray<Unit> = [
   {
     number: '02',
     title: 'Bounces on a line',
-    tagline: 'A step launched into a line, one reflection at a time.',
+    tagline:
+      'Track a step bouncing between the generator and the load, one reflection at a time.',
     tema: 'Tema 2A and 2B',
     weight: '27 % of midterm points',
     path: '/transients',
@@ -34,7 +35,8 @@ export const units: ReadonlyArray<Unit> = [
   {
     number: '03',
     title: 'Standing waves and the polar $\\rho$-plane',
-    tagline: 'All the reflections at once, as one point turning on a circle.',
+    tagline:
+      'Read every reflection along a sinusoidal line from a single point turning on a circle.',
     tema: 'Tema 2C',
     weight: '54 % of midterm points',
     path: '/standing-waves',
@@ -52,7 +54,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '05',
     title: 'Rectangular waveguides',
     tagline:
-      'Below cutoff nothing travels. Above it, $\\mathrm{TE}_{10}$ zigzags down the pipe.',
+      'Below the cutoff frequency waves die out. Above it, the $\\mathrm{TE}_{10}$ mode zigzags down the guide.',
     tema: 'Tema 4',
     weight: 'Final exam and lab 4',
     path: null,
@@ -61,7 +63,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '06',
     title: 'Antennas and noise',
     tagline:
-      'Directivity, the Friis link, and the noise the sky adds to a receiver.',
+      'Radiation patterns, the Friis link budget, and the thermal noise a receiver picks up from the sky.',
     tema: 'Tema 5',
     weight: 'Final exam and lab 5',
     path: null,

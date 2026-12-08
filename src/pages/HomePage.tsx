@@ -19,10 +19,10 @@ function HomePage() {
               Guide the wave until it breaks free.
             </p>
             <p className="mt-3 text-[17px] leading-7 text-foreground/90">
-              A wave on a line stays bound to its two conductors. At every
-              mismatch part of it turns back, and the two directions add into a
-              standing wave. Shape the end of the line well and all of it leaves
-              as radiation.
+              A wave travels bound to the two conductors of a line. When the
+              antenna at the end does not match the line impedance, part of the
+              wave turns back and forms a standing wave. Match the two, and the
+              wave leaves as radiation.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -36,7 +36,7 @@ function HomePage() {
               to="/exams/june-2026-p3"
               className="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2.5 text-[15px] hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Work a real exam problem
+              Work an exam problem
             </Link>
           </div>
         </div>

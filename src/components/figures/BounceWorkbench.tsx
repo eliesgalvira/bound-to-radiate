@@ -170,11 +170,7 @@ function BounceWorkbench() {
             ρ<sub>g</sub> = {sig(rg, 4)}, ρ<sub>L</sub> = {sig(rl, 4)}
           </>
         }
-        detail={
-          isCurrent ? (
-            <>a current wave turns back as −ρ times itself</>
-          ) : undefined
-        }
+        detail={isCurrent ? <>current waves reflect with −ρ</> : undefined}
       />
       <Readout
         label="First wave, until 2T"
@@ -204,8 +200,16 @@ function BounceWorkbench() {
         }
         detail={
           <>
-            steady state {show(pick(steady))}, from V<sub>g</sub>/(R<sub>g</sub>{' '}
-            + R<sub>L</sub>)
+            steady state {show(pick(steady))}, from{' '}
+            {isCurrent ? (
+              <>
+                V<sub>g</sub>/(R<sub>g</sub> + R<sub>L</sub>)
+              </>
+            ) : (
+              <>
+                V<sub>g</sub>R<sub>L</sub>/(R<sub>g</sub> + R<sub>L</sub>)
+              </>
+            )}
           </>
         }
       />
@@ -315,7 +319,7 @@ function BounceWorkbench() {
       id="workbench"
       aside={
         <p className="text-sm text-muted-foreground">
-          Drag up and down on the diagram to move the time cursor.
+          Drag up or down on the diagram to move the crimson time line.
         </p>
       }
       readouts={readouts}
@@ -471,7 +475,7 @@ function BounceWorkbench() {
             textAnchor="middle"
             className="plot-text-xs fill-muted-foreground"
           >
-            dotted: steady state
+            dotted = steady state
           </text>
           <text
             x={RX0}

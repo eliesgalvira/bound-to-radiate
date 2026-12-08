@@ -146,7 +146,8 @@ function HeroFigure() {
             value={<>|ρ| = {fixed(rho, 3)}</>}
             detail={
               <>
-                ({ANTENNA_OHMS[antenna]} − 300)/({ANTENNA_OHMS[antenna]} + 300)
+                |({ANTENNA_OHMS[antenna]} − 300)/({ANTENNA_OHMS[antenna]} +
+                300)|
               </>
             }
           />
@@ -156,9 +157,9 @@ function HeroFigure() {
             detail={<>|V|max / |V|min along the line</>}
           />
           <Readout
-            label="Radiated"
+            label="Power radiated"
             value={<>{fixed(radiated * 100, 1)} % of P⁺</>}
-            detail={<>{fixed(rho * rho * 100, 1)} % turns back, |ρ|²</>}
+            detail={<>{fixed(rho * rho * 100, 1)} % reflected back, |ρ|²</>}
           />
         </>
       }

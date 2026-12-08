@@ -38,7 +38,7 @@ export const linePresets: ReadonlyArray<LinePreset> = [
   {
     id: 'jun-2026-p3',
     label: 'June 2026 P3–P4',
-    note: 'Final exam. A $1.5\\lambda$ line on $Z_0 = 100\\ \\Omega$ with $\\rho(-0.3\\lambda) = 0.4\\angle 120^\\circ$, fed by a canonical generator of 2 V rms.',
+    note: 'A $1.5\\lambda$ line of $Z_0 = 100\\ \\Omega$ with $\\rho(-0.3\\lambda) = 0.4\\angle 120^\\circ$, driven by a 2 V rms canonical generator.',
     state: {
       z0: 100,
       rl: june2026Load.re,
@@ -55,7 +55,7 @@ export const linePresets: ReadonlyArray<LinePreset> = [
   {
     id: 'nov-2025-p4',
     label: 'Nov 2025 P4–P5',
-    note: 'Midterm. $v_g = 10\\cos(\\omega t + \\pi/2)$ V behind $R_g = 100\\ \\Omega$, a $\\lambda/8$ line of $50\\ \\Omega$ and $Z_L = 150\\ \\Omega$. The phasors are peak values.',
+    note: 'A source $v_g = 10\\cos(\\omega t + \\pi/2)$ V behind $R_g = 100\\ \\Omega$ feeding a $\\lambda/8$ line of $50\\ \\Omega$ ended in $Z_L = 150\\ \\Omega$, using peak phasors.',
     state: {
       z0: 50,
       rl: 150,
@@ -72,7 +72,7 @@ export const linePresets: ReadonlyArray<LinePreset> = [
   {
     id: 'nov-2024-p7',
     label: 'Nov 2024 P7–P9',
-    note: 'Midterm. $\\rho_L = j0.47$ on a $0.75\\lambda$ line of $50\\ \\Omega$, and a canonical generator that can deliver 0.5 W.',
+    note: 'A $0.75\\lambda$ line of $50\\ \\Omega$ ended in $\\rho_L = j0.47$, driven by a canonical generator with 0.5 W of available power.',
     state: {
       z0: 50,
       rl: nov2024Load.re,
@@ -89,7 +89,7 @@ export const linePresets: ReadonlyArray<LinePreset> = [
   {
     id: 'apr-2025-p5',
     label: 'April 2025 P5',
-    note: 'Midterm. $Z_L = 3Z_0$ on $75\\ \\Omega$ at the first frequency where $\\rho_e = -\\rho_L$, that is $\\ell = \\lambda/4$, with a canonical generator of 10 V rms.',
+    note: 'A $\\lambda/4$ line of $75\\ \\Omega$ ended in $Z_L = 3Z_0$, where $\\rho_e = -\\rho_L$, driven by a 10 V rms canonical generator.',
     state: {
       z0: 75,
       rl: 225,
@@ -106,7 +106,7 @@ export const linePresets: ReadonlyArray<LinePreset> = [
   {
     id: 'quarter-short',
     label: 'Shorted λ/4 line',
-    note: 'A short circuit half a turn away from the input.',
+    note: 'A shorted $\\lambda/4$ line, turning $\\rho_L = -1$ by half a turn to $+1$ at the input.',
     state: {
       z0: 50,
       rl: 0,

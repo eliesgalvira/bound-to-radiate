@@ -159,8 +159,8 @@ function StandingWaveWorkbench({
         }
         detail={
           <>
-            first pass {polarText(solution.singlePassVePlus, 3, 1)} V × bounces{' '}
-            {polarText(solution.bounceFactor, 3, 1)}
+            first wave {polarText(solution.singlePassVePlus, 3, 1)} V × round
+            trips {polarText(solution.bounceFactor, 3, 1)}
           </>
         }
       />
@@ -332,8 +332,8 @@ function StandingWaveWorkbench({
       aside={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            Drag the crimson disc to move the load, and the crimson ring to walk
-            along the line.
+            Drag the crimson disc to change the load, or the crimson ring to
+            move the probe.
           </p>
           <button
             type="button"
@@ -343,7 +343,7 @@ function StandingWaveWorkbench({
             }}
             className="rounded-md border border-border-strong px-3 py-1.5 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            {playing ? 'Stop the wave' : 'Play v(z, t)'}
+            {playing ? 'Pause v(z, t)' : 'Play v(z, t)'}
           </button>
         </div>
       }
