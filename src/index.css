@@ -1,0 +1,268 @@
+@import 'tailwindcss';
+
+/*
+ * Self-hosted fonts (SIL OFL, from Fontsource 5.3.0; licenses in public/fonts).
+ * `block` plus the preloads in index.html: the fallback face never paints.
+ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('/fonts/inter-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/inter-greek-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('/fonts/inter-greek-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/spectral-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('/fonts/spectral-latin-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Warm technical paper. */
+  --background: #f6f4ef;
+  --foreground: #161b22;
+  --card: #fffdf9;
+  --muted: #eeeae1;
+  --muted-foreground: #5a6270;
+  --border: #d6d2c8;
+  --border-strong: #b9b4a8;
+  --ring: #1d4ed8;
+
+  /*
+   * Figure roles. One color, one role, and never color alone: the reflected
+   * wave is also dashed, the cursor is also a ring or a handle.
+   */
+  /* Incident wave V⁺, P⁺, and the copper of the wordmark. 4.8:1 on paper:
+     use incident-ink for small text. */
+  --incident: #b44c1e;
+  --incident-ink: #9a3b12;
+  /* Reflected wave V⁻, P⁻, and ρ itself (the ratio V⁻/V⁺). Always dashed. */
+  --reflected: #1e4078;
+  /* Total quantities: |V(z)|, V(z, t), Z(z). */
+  --total: #161b22;
+  /* What the student drags: the load, the probe, the time cursor. */
+  --cursor: #b91c3c;
+  /* Conductors and axes: hardware, never data. Strokes only (3.4:1). */
+  --hardware: #8a8478;
+
+  --radius: 0.5rem;
+
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --font-serif: Spectral, ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono:
+    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+
+  --color-incident: var(--incident);
+  --color-incident-ink: var(--incident-ink);
+  --color-reflected: var(--reflected);
+  --color-total: var(--total);
+  --color-cursor: var(--cursor);
+  --color-hardware: var(--hardware);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+/*
+ * Figure text keeps one apparent size whatever the viewBox: Plot sets
+ * --plot-px to viewBox units per CSS pixel of its rendered width.
+ */
+@utility plot-halo {
+  stroke: var(--card);
+  stroke-width: calc(3px * var(--plot-px, 1));
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+@utility plot-text-xs {
+  font-size: calc(11px * var(--plot-px, 1));
+}
+@utility plot-text-sm {
+  font-size: calc(12px * var(--plot-px, 1));
+}
+@utility plot-text {
+  font-size: calc(13px * var(--plot-px, 1));
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100svh;
+  margin: 0;
+  background:
+    linear-gradient(rgba(30, 64, 120, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 64, 120, 0.05) 1px, transparent 1px),
+    var(--background);
+  background-size: 24px 24px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ring) 18%, transparent);
+}
+
+.katex {
+  font-size: 1.05em;
+}
+
+/* Range inputs: an ink track and thumb. Inside a figure, color means data. */
+input[type='range'].range {
+  appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type='range'].range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 1px;
+}
+input[type='range'].range::-moz-range-track {
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 1px;
+}
+input[type='range'].range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--card);
+  border: 2px solid var(--foreground);
+}
+input[type='range'].range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--card);
+  border: 2px solid var(--foreground);
+}
+input[type='range'].range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

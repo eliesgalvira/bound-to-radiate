@@ -1,0 +1,431 @@
+import { useRef } from 'react'
+import { Plot } from '@/components/figures/Plot.tsx'
+import { Sub, Sup } from '@/components/figures/svg-text.tsx'
+import { abs } from '@/domain/lines/complex.ts'
+import {
+  envelope,
+  extremaPositions,
+  instantaneous,
+  type LineSolution,
+  pointAt,
+} from '@/domain/lines/sinusoidal.ts'
+import { fixed, sig } from '@/lib/format.ts'
+import { useNarrow } from '@/lib/use-narrow.ts'
+
+const TOP = 70
+const BOTTOM = 268
+const LINE_Y = 336
+
+type EnvelopePlotProps = {
+  readonly solution: LineSolution
+  readonly probeWl: number
+  readonly onProbeChange?: (dWl: number) => void
+  /** Animation phase ωt; null hides the instantaneous wave. */
+  readonly omegaT: number | null
+  /** "V rms" or "V peak". */
+  readonly unit: string
+  readonly generatorLabel: string
+  readonly loadLabel: string
+}
+
+/** A round tick step (1, 2, 2.5 or 5 times a power of ten) giving 3 to 5 ticks. */
+function niceStep(value: number) {
+  if (value <= 0 || !Number.isFinite(value)) {
+    return 0.25
+  }
+  const raw = value / 4
+  const power = 10 ** Math.floor(Math.log10(raw))
+  for (const step of [1, 2, 2.5, 5, 10]) {
+    if (raw <= step * power * 1.0001) {
+      return step * power
+    }
+  }
+  return 10 * power
+}
+
+/** A wavelength fraction as a label: −λ/4, −3λ/2, −0.35λ. */
+function wavelengthLabel(dWl: number) {
+  if (Math.abs(dWl) < 1e-9) {
+    return '0'
+  }
+  const quarters = Math.round(dWl * 4)
+  if (Math.abs(quarters - dWl * 4) < 1e-6) {
+    const g = quarters % 2 === 0 ? (quarters % 4 === 0 ? 4 : 2) : 1
+    const num = quarters / g
+    const den = 4 / g
+    const top = num === 1 ? 'λ' : `${String(num)}λ`
+    return den === 1 ? `−${top}` : `−${top}/${String(den)}`
+  }
+  return `−${fixed(dWl, 2)}λ`
+}
+
+function EnvelopePlot({
+  solution,
+  probeWl,
+  onProbeChange,
+  omegaT,
+  unit,
+  generatorLabel,
+  loadLabel,
+}: EnvelopePlotProps) {
+  // Phones get a narrower viewBox, so the labels keep room at the same size.
+  const narrow = useNarrow()
+  const W = narrow ? 430 : 640
+  const H = narrow ? 396 : 380
+  const PAD_L = narrow ? 40 : 44
+  const PAD_R = narrow ? 96 : 92
+  const lengthWl = Math.max(solution.circuit.lengthWl, 1e-6)
+  const samples = Math.max(120, Math.ceil(lengthWl * 240))
+  const points = envelope(solution, samples)
+  const vMax = Math.max(...points.map((p) => Math.max(abs(p.v), abs(p.vPlus))))
+  const yStep = niceStep(vMax * 1.05)
+  const yTop = Math.ceil((vMax * 1.05) / yStep) * yStep
+  const xOf = (dWl: number) =>
+    PAD_L + (W - PAD_L - PAD_R) * (1 - dWl / lengthWl)
+  const dOf = (x: number) =>
+    Math.min(
+      lengthWl,
+      Math.max(0, (1 - (x - PAD_L) / (W - PAD_L - PAD_R)) * lengthWl),
+    )
+  const yOf = (v: number) => BOTTOM - ((BOTTOM - TOP) * v) / yTop
+  const path = (pick: (index: number) => number) =>
+    `M${points
+      .map(
+        (p, index) => `${xOf(p.dWl).toFixed(2)},${yOf(pick(index)).toFixed(2)}`,
+      )
+      .join('L')}`
+
+  const total = path((i) => abs(points[i]?.v ?? { re: 0, im: 0 }))
+  const incident = path((i) => abs(points[i]?.vPlus ?? { re: 0, im: 0 }))
+  const reflected = path((i) => abs(points[i]?.vMinus ?? { re: 0, im: 0 }))
+  const area = `${total}L${xOf(lengthWl)},${BOTTOM}L${xOf(0)},${BOTTOM}Z`
+  const wave =
+    omegaT === null
+      ? null
+      : `M${points
+          .map((p) => {
+            const v = instantaneous(p.v, omegaT)
+            return `${xOf(p.dWl).toFixed(2)},${(BOTTOM - ((BOTTOM - TOP) * (v + yTop)) / (2 * yTop)).toFixed(2)}`
+          })
+          .join('L')}`
+
+  const probe = pointAt(solution, probeWl)
+  const probeX = xOf(probeWl)
+  const probeY = yOf(abs(probe.v))
+
+  // Spacing brackets: two maxima λ/2 apart, a maximum to the next minimum λ/4.
+  const { maxima, minima } = extremaPositions(solution.rhoL, lengthWl)
+  const hasRipple = abs(solution.rhoL) > 0.02
+  const maxA = maxima[0]
+  const maxB = maxima[1]
+  const minAfter = maxA === undefined ? undefined : minima.find((d) => d > maxA)
+
+  const quarterTicks = Array.from(
+    { length: Math.floor(lengthWl * 4 + 1e-6) + 1 },
+    (_, index) => index / 4,
+  )
+  const yTicks = Array.from(
+    { length: Math.round(yTop / yStep) + 1 },
+    (_, index) => index * yStep,
+  )
+
+  const drag = useRef(false)
+  const interactive = onProbeChange !== undefined
+
+  const bracket = (from: number, to: number, y: number, label: string) => {
+    const x1 = xOf(Math.max(from, to))
+    const x2 = xOf(Math.min(from, to))
+    return (
+      <g>
+        <line x1={x1} x2={x2} y1={y} y2={y} className="stroke-foreground" />
+        <line
+          x1={x1}
+          x2={x1}
+          y1={y - 4}
+          y2={y + 4}
+          className="stroke-foreground"
+        />
+        <line
+          x1={x2}
+          x2={x2}
+          y1={y - 4}
+          y2={y + 4}
+          className="stroke-foreground"
+        />
+        <line
+          x1={x1}
+          x2={x1}
+          y1={y + 4}
+          y2={BOTTOM}
+          className="stroke-border-strong"
+          strokeDasharray="2 3"
+        />
+        <line
+          x1={x2}
+          x2={x2}
+          y1={y + 4}
+          y2={BOTTOM}
+          className="stroke-border-strong"
+          strokeDasharray="2 3"
+        />
+        <text
+          x={(x1 + x2) / 2}
+          y={y - 5}
+          textAnchor="middle"
+          className="plot-text-xs plot-halo fill-foreground"
+        >
+          {label}
+        </text>
+      </g>
+    )
+  }
+
+  return (
+    <Plot
+      viewW={W}
+      viewH={H}
+      ariaLabel="Voltage amplitude along the line, from the generator on the left to the load on the right"
+      {...(interactive
+        ? {
+            onPointer: (x: number, _y: number, phase: 'start' | 'move') => {
+              if (phase === 'start') {
+                drag.current = true
+              }
+              if (drag.current) {
+                onProbeChange(dOf(x))
+              }
+            },
+          }
+        : {})}
+    >
+      {/* Grid and axes. */}
+      {yTicks.map((v) => (
+        <g key={v}>
+          <line
+            x1={PAD_L}
+            x2={W - PAD_R}
+            y1={yOf(v)}
+            y2={yOf(v)}
+            className="stroke-border"
+            strokeWidth={v === 0 ? 1.2 : 0.8}
+          />
+          <text
+            x={PAD_L - 6}
+            y={yOf(v) + 4}
+            textAnchor="end"
+            className="plot-text-xs fill-muted-foreground"
+          >
+            {sig(v, 2)}
+          </text>
+        </g>
+      ))}
+      <text
+        x={4}
+        y={TOP - 14}
+        textAnchor="start"
+        className="plot-text-xs fill-muted-foreground"
+      >
+        {unit}
+      </text>
+      {quarterTicks.map((d) => (
+        <g key={d}>
+          <line
+            x1={xOf(d)}
+            x2={xOf(d)}
+            y1={BOTTOM}
+            y2={BOTTOM + 5}
+            className="stroke-hardware"
+          />
+          <text
+            x={xOf(d)}
+            y={BOTTOM + 18}
+            textAnchor="middle"
+            className="plot-text-xs fill-muted-foreground"
+          >
+            {wavelengthLabel(d)}
+          </text>
+        </g>
+      ))}
+
+      {/* The standing wave and the two travelling waves it is made of. */}
+      <path d={area} className="fill-total/[0.05]" />
+      {wave !== null ? (
+        <path
+          d={wave}
+          fill="none"
+          className="stroke-total/45"
+          strokeWidth={1.2}
+        />
+      ) : null}
+      <path
+        d={incident}
+        fill="none"
+        className="stroke-incident"
+        strokeWidth={1.6}
+      />
+      <path
+        d={reflected}
+        fill="none"
+        className="stroke-reflected"
+        strokeWidth={1.6}
+        strokeDasharray="6 4"
+      />
+      <path d={total} fill="none" className="stroke-total" strokeWidth={2.2} />
+
+      {/* Direct labels at the load end of each curve. */}
+      {(() => {
+        const end = points[0]
+        if (end === undefined) {
+          return null
+        }
+        const labels = [
+          { key: 'v', y: yOf(abs(end.v)), cls: 'fill-total', text: <>|V|</> },
+          {
+            key: 'p',
+            y: yOf(abs(end.vPlus)),
+            cls: 'fill-incident-ink',
+            text: (
+              <>
+                |V<Sup>+</Sup>| incident
+              </>
+            ),
+          },
+          {
+            key: 'm',
+            y: yOf(abs(end.vMinus)),
+            cls: 'fill-reflected',
+            text: (
+              <>
+                |V<Sup>−</Sup>| reflected
+              </>
+            ),
+          },
+        ].sort((a, b) => a.y - b.y)
+        // Keep labels at least 18 units apart.
+        for (let index = 1; index < labels.length; index += 1) {
+          const previous = labels[index - 1]
+          const current = labels[index]
+          if (previous !== undefined && current !== undefined) {
+            current.y = Math.max(current.y, previous.y + 18)
+          }
+        }
+        return labels.map((label) => (
+          <text
+            key={label.key}
+            x={W - PAD_R + 6}
+            y={label.y + 4}
+            className={`plot-text-xs ${label.cls}`}
+          >
+            {label.text}
+          </text>
+        ))
+      })()}
+
+      {hasRipple && maxA !== undefined && maxB !== undefined
+        ? bracket(maxA, maxB, 24, 'λ/2 between maxima')
+        : null}
+      {hasRipple && maxA !== undefined && minAfter !== undefined
+        ? bracket(maxA, minAfter, 50, 'λ/4 maximum to minimum')
+        : null}
+
+      {/* The probe, which the student drags. */}
+      <line
+        x1={probeX}
+        x2={probeX}
+        y1={TOP - 6}
+        y2={LINE_Y}
+        className="stroke-cursor"
+        strokeWidth={1.6}
+      />
+      <circle
+        cx={probeX}
+        cy={probeY}
+        r={6.5}
+        className="fill-card stroke-cursor"
+        strokeWidth={2.6}
+      />
+      <text
+        x={probeX + (probeX > W / 2 ? -10 : 10)}
+        y={Math.max(TOP + 4, probeY - 12)}
+        textAnchor={probeX > W / 2 ? 'end' : 'start'}
+        className="plot-text-xs plot-halo fill-foreground"
+      >
+        |V| = {sig(abs(probe.v), 3)} V
+      </text>
+
+      {/* The circuit: generator at z = −ℓ, load at z = 0. */}
+      <line
+        x1={xOf(lengthWl)}
+        x2={xOf(0)}
+        y1={LINE_Y - 7}
+        y2={LINE_Y - 7}
+        className="stroke-hardware"
+        strokeWidth={2}
+      />
+      <line
+        x1={xOf(lengthWl)}
+        x2={xOf(0)}
+        y1={LINE_Y + 7}
+        y2={LINE_Y + 7}
+        className="stroke-hardware"
+        strokeWidth={2}
+      />
+      <circle
+        cx={xOf(lengthWl) - 14}
+        cy={LINE_Y}
+        r={11}
+        className="fill-card stroke-foreground"
+        strokeWidth={1.4}
+      />
+      <path
+        d={`M${xOf(lengthWl) - 21},${LINE_Y} q3.5,-6 7,0 t7,0`}
+        fill="none"
+        className="stroke-foreground"
+        strokeWidth={1.4}
+      />
+      <rect
+        x={xOf(0) + 2}
+        y={LINE_Y - 12}
+        width={12}
+        height={24}
+        className="fill-card stroke-foreground"
+        strokeWidth={1.4}
+      />
+      <text
+        x={xOf(lengthWl) - 26}
+        y={LINE_Y + 32}
+        className="plot-text-xs fill-muted-foreground"
+      >
+        {generatorLabel}
+      </text>
+      <text
+        x={xOf(0) + 14}
+        y={LINE_Y + 32}
+        textAnchor="end"
+        className="plot-text-xs fill-muted-foreground"
+      >
+        {loadLabel}
+      </text>
+      <text
+        x={probeX}
+        y={LINE_Y - 18}
+        textAnchor="middle"
+        className="plot-text-xs plot-halo fill-cursor"
+      >
+        z = {probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
+      </text>
+      <text
+        x={(xOf(lengthWl) + xOf(0)) / 2}
+        y={LINE_Y + (narrow ? 50 : 32)}
+        textAnchor="middle"
+        className="plot-text-xs fill-muted-foreground"
+      >
+        <tspan>Z</tspan>
+        <Sub>0</Sub>
+        <tspan> = {fixed(solution.circuit.z0, 0)} Ω</tspan>
+      </text>
+    </Plot>
+  )
+}
+
+export { EnvelopePlot }
