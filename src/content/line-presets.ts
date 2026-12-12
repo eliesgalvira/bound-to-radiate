@@ -126,7 +126,7 @@ export const defaultLineState: LineState = {
   z0: 50,
   rl: 15.36,
   xl: 14.85,
-  lengthWl: 0.62,
+  lengthWl: 0.9,
   lossDbPerWl: 0,
   probeWl: 0.3,
   generator: 'custom',

@@ -172,18 +172,20 @@
   paint-order: stroke;
 }
 @utility plot-text-xs {
-  font-size: calc(11px * var(--plot-px, 1));
+  font-size: calc(12px * var(--plot-px, 1));
 }
 @utility plot-text-sm {
   font-size: calc(12px * var(--plot-px, 1));
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 1.5rem;
 }
 
 body {
@@ -191,17 +193,30 @@ body {
   min-height: 100svh;
   margin: 0;
   background:
-    linear-gradient(rgba(30, 64, 120, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 64, 120, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(30, 64, 120, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 64, 120, 0.032) 1px, transparent 1px),
     var(--background);
   background-size: 24px 24px;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+button:enabled,
+summary {
+  cursor: pointer;
+}
+
+@utility plot-paper {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--reflected) 8%, transparent) 0.75px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  background-position: center;
+}
+
+@utility plate {
+  @apply rounded-sm border border-border-strong bg-card;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--hardware) 12%, transparent);
 }
 
 ::selection {

@@ -100,6 +100,18 @@ export function sampleAt(
   return { voltage, current }
 }
 
+/** A step on a lossless line has at most one moving edge. The two
+ * terminal samples give the plateaus on either side, including at a bounce. */
+export function stepSnapshot(circuit: TransientCircuit, tOverT: number) {
+  const input = sampleAt(circuit, 0, tOverT)
+  const load = sampleAt(circuit, 1, tOverT)
+  const trip = Math.floor(tOverT)
+  const fraction = tOverT - trip
+  const forward = trip % 2 === 0
+  const position = forward ? fraction : 1 - fraction
+  return { input, load, position, forward }
+}
+
 /** Steady state of a DC step on an ideal line: the line disappears. */
 export function steadyState(circuit: TransientCircuit): LineSample {
   if (circuit.rl === Number.POSITIVE_INFINITY) {

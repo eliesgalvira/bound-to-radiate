@@ -48,20 +48,31 @@ function TocLinks({
   readonly onNavigate?: () => void
 }) {
   return (
-    <ol className="border-l border-border">
-      {items.map((item) => (
+    <ol className="border-t border-border-strong">
+      {items.map((item, index) => (
         <li key={item.id}>
           <a
             href={`#${item.id}`}
             aria-current={item.id === active ? 'location' : undefined}
             onClick={onNavigate}
             className={cn(
-              '-ml-px block border-l py-1.5 pl-4 text-sm leading-6 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'flex items-baseline gap-3 border-b border-border py-2.5 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               item.id === active
-                ? 'border-incident text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
+                ? 'font-medium text-foreground'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'font-mono text-xs',
+                item.id === active
+                  ? 'text-incident-ink'
+                  : 'text-muted-foreground',
+              )}
+            >
+              {item.id === active ? '→' : String(index + 1).padStart(2, '0')}
+            </span>
             <MathText text={item.title} />
           </a>
         </li>
@@ -74,8 +85,8 @@ function TocLinks({
 function LessonToc({ items }: { readonly items: ReadonlyArray<TocItem> }) {
   const active = useActiveSection(items)
   return (
-    <nav aria-label="On this page" className="sticky top-24 hidden xl:block">
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+    <nav aria-label="On this page" className="sticky top-20 hidden xl:block">
+      <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
         On this page
       </p>
       <TocLinks items={items} active={active} />

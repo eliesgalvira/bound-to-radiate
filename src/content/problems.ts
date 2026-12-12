@@ -21,6 +21,7 @@ export type PlaneMark =
 
 export type ProblemStep = {
   readonly title: string
+  readonly prompt: string
   readonly body: string
   readonly equation?: string
   readonly result?: string
@@ -66,11 +67,12 @@ const june2026: WorkedProblem = {
     zg: complex(100),
     amplitude: 'rms',
   },
-  generatorLabel: 'canonical generator, 2 V rms',
+  generatorLabel: 'Source, 2 V rms',
   steps: [
     {
       title: 'Walk back to the load',
-      body: tex`The black dot on the polar plane marks the given point $\rho(-0.3\lambda)$, located $0.3\lambda$ from the load. Following the arrow back toward the load turns $\rho$ counterclockwise by $720^\circ \times 0.3 = 216^\circ$. Because the line is ideal, the magnitude stays at $0.4$.`,
+      prompt: tex`The probe sits $0.3\lambda$ from the load. Drag it to $z=0$. Which way does the ring turn, and what happens to its radius?`,
+      body: tex`Returning to the load removes $0.3\lambda$ from each leg of the round trip. The ring turns counterclockwise by $360^\circ \times 2 \times 0.3 = 216^\circ$. There’s no loss to undo, so the radius stays at $0.4$. Subtract one full turn to read the final angle.`,
       equation: tex`\varphi_L = 120^\circ + 216^\circ - 360^\circ = -24^\circ`,
       result: tex`\rho_L = 0.4\angle -24^\circ`,
       answers: 0,
@@ -82,13 +84,14 @@ const june2026: WorkedProblem = {
           radius: 0.4,
           fromDeg: 120,
           toDeg: 336,
-          label: '216° toward the load',
+          label: '216°',
         },
       ],
     },
     {
       title: 'Load and input impedance',
-      body: tex`On the polar plane, $Z_L$ is $Z_0$ times the ratio of the solid arrow $1+\rho_L$ to the dashed arrow $1-\rho_L$. Because the line is $1.5\lambda$ long, walking to the input completes three full turns on the circle and lands back on $\rho_L$, so $Z_e = Z_L$. The official solution prints $-j76.82\ \Omega$, whereas the exact division gives $-j75.82\ \Omega$.`,
+      prompt: tex`The line is $1.5\lambda$ long. Where should the input square land relative to the load dot?`,
+      body: tex`The two markers coincide. Every half wavelength retraces the circle, so three turns bring the input back to the load. The solid arrow is proportional to voltage and the dashed one to current. Their complex ratio gives $Z_L/Z_0$. The printed solution gives $-j76.82\ \Omega$ for the imaginary term. Direct division gives $-j75.82\ \Omega$.`,
       equation: tex`Z_L = Z_0\,\frac{1+\rho_L}{1-\rho_L} = 100\,\frac{1 + 0.4\angle -24^\circ}{1 - 0.4\angle -24^\circ} \qquad \rho_e = \rho_L\,e^{-j\,720^\circ \times 1.5} = \rho_L`,
       result: tex`Z_L = Z_e = 195.73 - j75.82\ \Omega`,
       answers: 1,
@@ -97,7 +100,8 @@ const june2026: WorkedProblem = {
     },
     {
       title: 'Standing-wave ratio',
-      body: tex`On an ideal line, $\rho$ stays on the circle of radius $0.4$. The two black dots mark where that circle crosses the real axis, giving $|1+\rho| = 1.4$ on the right and $|1+\rho| = 0.6$ on the left. Their ratio is the standing-wave ratio ROE.`,
+      prompt: tex`Drag the ring from the rightmost dot to the leftmost one. How much taller is the envelope at the first dot?`,
+      body: tex`Measure from $-1$ to the ring. At the rightmost point the echo adds its full length to one unit of incident voltage. At the leftmost point it subtracts that length. The incident amplitude cancels when you divide the two heights.`,
       equation: tex`\mathrm{ROE} = \frac{1 + 0.4}{1 - 0.4} = \frac{1.4}{0.6}`,
       result: tex`\mathrm{ROE} = 2.333`,
       answers: 2,
@@ -105,8 +109,9 @@ const june2026: WorkedProblem = {
       marks: [{ kind: 'circle', radius: 0.4 }],
     },
     {
-      title: 'Maxima and minima along the line',
-      body: tex`Starting from $\rho_L$ at $-24^\circ$, the clockwise arrow reaches the negative real axis at $-180^\circ$ after turning $156^\circ$, which equals $156/720 = 0.2167\lambda$ and locates the first voltage minimum. Minima repeat every $\lambda/2$ and each maximum sits $\lambda/4$ farther along the line, giving three of each on this $1.5\lambda$ line. At every extremum $\rho$ is real, so the impedance is purely resistive.`,
+      title: 'Voltage peaks and dips',
+      prompt: tex`Starting at the load, do you reach a peak or a dip first? Use the clockwise arc to locate it.`,
+      body: tex`From $-24^\circ$ the first crossing is the negative axis at $-180^\circ$. That puts a dip $156/720=0.2167$ wavelengths from the load. Another quarter wavelength brings a peak. Repeat each position every half wavelength, taking $z$ negative toward the generator. At each crossing the impedance is real.`,
       equation: tex`z_{\min} = -0.2167\lambda,\ -0.7167\lambda,\ -1.2167\lambda \qquad z_{\max} = -0.4667\lambda,\ -0.9667\lambda,\ -1.4667\lambda`,
       result: tex`R_{\max} = Z_0\,\mathrm{ROE} = 233.3\ \Omega \qquad R_{\min} = \frac{Z_0}{\mathrm{ROE}} = 42.86\ \Omega`,
       answers: 3,
@@ -117,13 +122,14 @@ const june2026: WorkedProblem = {
           radius: 0.4,
           fromDeg: -24,
           toDeg: -180,
-          label: '156° to the first minimum',
+          label: '156° to dip',
         },
       ],
     },
     {
-      title: 'Power, voltage and current (P4)',
-      body: tex`A canonical generator of $2\ \text{V rms}$ puts $P^+ = |V_g|^2/(4Z_0) = 10\ \text{mW}$ into the incident wave, and on an ideal line all of it reaches the load, which absorbs the fraction $1 - |\rho_L|^2 = 0.84$. That incident power corresponds to $|V^+| = \sqrt{P^+ Z_0} = 1\ \text{V}$ everywhere on the line, so the black envelope swings between $1 \pm 0.4\ \text{V}$ while the current peaks where the voltage is smallest.`,
+      title: 'Power and extrema (P4)',
+      prompt: tex`Park the ring at a voltage minimum. Are the currents helping or opposing each other there?`,
+      body: tex`The returning current reverses sign, so it adds where the voltages subtract. The matched generator launches half its open-circuit voltage, $1\ \text{V rms}$. That gives $10\ \text{mW}$ incident on the load. The returning voltage fraction is $0.4$, so the returning power fraction is $0.4^2=0.16$.`,
       equation: tex`P_L = P^+\bigl(1-|\rho_L|^2\bigr) \qquad |V|_{\max,\min} = |V^+|\,(1 \pm |\rho_L|) \qquad |I|_{\max,\min} = \frac{|V^+|}{Z_0}\,(1 \pm |\rho_L|)`,
       result: tex`P_L = 8.4\ \text{mW} \qquad V_{\max} = 1.4\ \text{V},\ V_{\min} = 0.6\ \text{V} \qquad I_{\max} = 14\ \text{mA},\ I_{\min} = 6\ \text{mA}`,
       answers: 4,
@@ -151,11 +157,12 @@ const nov2025: WorkedProblem = {
     zg: complex(100),
     amplitude: 'peak',
   },
-  generatorLabel: 'Rg = 100 Ω, peak phasors',
+  generatorLabel: 'Rg = 100 Ω, peak',
   steps: [
     {
       title: 'Reflection at each end',
-      body: tex`The time-domain source $10\cos(\omega t + \pi/2)\ \text{V}$ corresponds to the peak phasor $V_g = 10e^{j\pi/2} = j10\ \text{V}$. Because both $R_g$ and $Z_L$ are purely resistive, both reflection coefficients are real.`,
+      prompt: tex`Both resistances exceed the line impedance. Should a voltage wave flip sign when it hits either end?`,
+      body: tex`Both ends need more voltage per ampere than the incoming wave supplies. A positive voltage echo raises the voltage and lowers the current, so both coefficients are positive. The cosine specifies a peak of $10\ \text{V}$ with phase $\pi/2$, pointing straight up on the complex plane.`,
       equation: tex`\rho_L = \frac{150 - 50}{150 + 50} \qquad \rho_g = \frac{100 - 50}{100 + 50}`,
       result: tex`\rho_L = \tfrac{1}{2} \qquad \rho_g = \tfrac{1}{3} \qquad V_g = j10\ \text{V}`,
       answers: 0,
@@ -164,7 +171,8 @@ const nov2025: WorkedProblem = {
     },
     {
       title: 'Turn to the input',
-      body: tex`Walking $\lambda/8$ toward the generator follows the clockwise arrow by $720^\circ / 8 = 90^\circ$, moving $\rho$ from $+0.5$ on the real axis down to $-j0.5$ on the negative imaginary axis.`,
+      prompt: tex`The line is only an eighth of a wavelength long. Does the reflection rotate by $45^\circ$ or $90^\circ$ on the way to the input?`,
+      body: tex`Move the probe left. The incoming wave has $45^\circ$ less travel behind it, while the echo has $45^\circ$ more. Their relative angle drops by $90^\circ$. Follow the clockwise arc from the positive real axis to the negative imaginary axis.`,
       equation: tex`\rho_e = \rho_L\,e^{-j\,720^\circ/8} = \tfrac{1}{2}\angle -90^\circ`,
       result: tex`\rho_e = -j/2`,
       answers: 0,
@@ -175,13 +183,14 @@ const nov2025: WorkedProblem = {
           radius: 0.5,
           fromDeg: 0,
           toDeg: -90,
-          label: '90° toward the generator',
+          label: '90° clockwise',
         },
       ],
     },
     {
-      title: 'Incident wave with all round trips',
-      body: tex`The first wave launched by the generator is $V_g Z_0/(Z_0 + R_g) = j3.333\ \text{V}$. Every returning echo reflects at the generator with $\rho_g$ and adds to that wave, multiplying it by the round-trip factor $1/(1 - \rho_g\rho_e)$. Here that factor shrinks the amplitude by 1.4 % and rotates its phase $9.5^\circ$ clockwise.`,
+      title: 'All round trips',
+      prompt: tex`The source phasor points straight up. Which way does the first returning echo tilt the outgoing wave?`,
+      body: tex`The voltage divider launches $j3.333\ \text{V}$. Each round trip multiplies the preceding arrow by $\rho_g\rho_e=-j/6$. The next arrow points right and is one sixth as long. Summing the shrinking turns tilts the result $9.5^\circ$ clockwise and reduces its length by about $1.4\%$.`,
       equation: tex`V_e^+ = \frac{V_g}{2}\,\frac{1-\rho_g}{1-\rho_g\rho_e} = \frac{j5 \times 2/3}{1 + j/6}`,
       result: tex`V_e^+ = 0.54 + j3.24\ \text{V}`,
       answers: 0,
@@ -190,7 +199,8 @@ const nov2025: WorkedProblem = {
     },
     {
       title: 'Reflected wave at the input',
-      body: tex`At the input, the reflected wave $V_e^-$ is $\rho_e$ times the incident wave $V_e^+$.`,
+      prompt: tex`Take the incident arrow and turn it a quarter turn clockwise. Which component becomes negative?`,
+      body: tex`The square at the input gives $\rho_e=-j/2$. Multiplication by $-j$ turns the upward component to the right and the rightward component down. The factor $1/2$ halves both lengths.`,
       equation: tex`V_e^- = \rho_e\,V_e^+ = -\tfrac{j}{2}\,(0.54 + j3.24)`,
       result: tex`V_e^- = 1.62 - j0.27\ \text{V}`,
       answers: 0,
@@ -198,8 +208,9 @@ const nov2025: WorkedProblem = {
       marks: [],
     },
     {
-      title: 'Current and power at the load (P5)',
-      body: tex`Traveling $\lambda/8$ to the load delays the incident wave by $\beta\ell = 45^\circ$. Since $\rho_L = 1/2$, the load current is $V_L^+(1-\rho_L)/Z_0 = V_L^+/(2Z_0)$, and because all phasors are peak values, the dissipated power includes a factor of $1/2$. The printed solution truncates $V_L^+$ to $2.67 + j1.91\ \text{V}$.`,
+      title: 'Current and power (P5)',
+      prompt: tex`Move the probe back to the load. Why does the incident voltage turn only half as far as the reflection coefficient did?`,
+      body: tex`An incident wave makes just one crossing, losing $45^\circ$. At the load the return wave cancels half the incoming current. Average the square of the remaining sinusoid to get the factor $1/2$ in the power. Keep the unrounded voltage through the calculation. The printed solution truncates it to $2.67+j1.91\ \text{V}$.`,
       equation: tex`V_L^+ = V_e^+\,e^{-j\pi/4} = 2.676 + j1.911\ \text{V} \qquad I_L = \frac{V_L^+}{2Z_0} \qquad P_L = \tfrac{1}{2}\,|I_L|^2 R_L`,
       result: tex`I_L = 26.76 + j19.11\ \text{mA} \qquad P_L = 81.08\ \text{mW}`,
       answers: 1,

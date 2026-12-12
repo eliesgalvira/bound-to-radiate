@@ -17,8 +17,7 @@ export const units: ReadonlyArray<Unit> = [
   {
     number: '01',
     title: 'Phasors, power and decibels',
-    tagline:
-      'A time delay becomes a phase shift, and voltage across a resistance becomes power in dBm.',
+    tagline: 'Read a time delay as a phase angle and express power in dBm.',
     tema: 'Tema 1',
     weight: '19 % of midterm points',
     path: null,
@@ -27,7 +26,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '02',
     title: 'Bounces on a line',
     tagline:
-      'Track a step bouncing between the generator and the load, one reflection at a time.',
+      'How soon can the generator tell what sits at the far end of the line?',
     tema: 'Tema 2A and 2B',
     weight: '27 % of midterm points',
     path: '/transients',
@@ -35,8 +34,7 @@ export const units: ReadonlyArray<Unit> = [
   {
     number: '03',
     title: 'Standing waves and the polar $\\rho$-plane',
-    tagline:
-      'Read every reflection along a sinusoidal line from a single point turning on a circle.',
+    tagline: 'How can two moving waves leave a voltage minimum standing still?',
     tema: 'Tema 2C',
     weight: '54 % of midterm points',
     path: '/standing-waves',
@@ -63,7 +61,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '06',
     title: 'Antennas and noise',
     tagline:
-      'Radiation patterns, the Friis link budget, and the thermal noise a receiver picks up from the sky.',
+      'Trace a signal from a transmitting antenna to a receiver through sky noise.',
     tema: 'Tema 5',
     weight: 'Final exam and lab 5',
     path: null,

@@ -32,10 +32,12 @@ type PolarPlaneProps = {
 
 /** Polyline through ρ(d) from the load to d = ℓ. */
 function locusPath(rhoL: Complex, lengthWl: number, alphaPerWl: number) {
-  const steps = Math.max(24, Math.ceil(lengthWl * 360))
+  // A second pass over a lossless circle would fill in its dashes.
+  const extent = alphaPerWl === 0 ? Math.min(lengthWl, 0.5) : lengthWl
+  const steps = Math.max(24, Math.ceil(extent * 360))
   const points: Array<string> = []
   for (let index = 0; index <= steps; index += 1) {
-    const rho = reflectionAt(rhoL, (lengthWl * index) / steps, alphaPerWl)
+    const rho = reflectionAt(rhoL, (extent * index) / steps, alphaPerWl)
     points.push(`${toX(rho).toFixed(2)},${toY(rho).toFixed(2)}`)
   }
   return `M${points.join('L')}`
@@ -115,6 +117,15 @@ function PolarPlane({
       ariaLabel={ariaLabel}
       {...(interactive ? { onPointer: handlePointer } : {})}
     >
+      <circle cx={CX} cy={CY} r={R} className="fill-card" />
+      {alphaPerWl === 0 && loadMag > 0.005 && (
+        <circle
+          cx={CX}
+          cy={CY}
+          r={R * loadMag}
+          className="fill-reflected/[0.065]"
+        />
+      )}
       {/* Reference rings and axes: hardware, never data. */}
       {[0.25, 0.5, 0.75].map((r) => (
         <circle
@@ -151,8 +162,9 @@ function PolarPlane({
         )
       })}
       <text
-        x={CX + R * 0.72}
-        y={CY + R * 0.72 + 18}
+        x={CX + R}
+        y={CY + R}
+        textAnchor="middle"
         className="plot-text-xs fill-muted-foreground"
       >
         |ρ| = 1
@@ -174,25 +186,23 @@ function PolarPlane({
         −90°
       </text>
 
-      {/* Real axis ends: where ρ is real, the line has a maximum or minimum. */}
-      <g className="plot-text-xs fill-foreground">
-        <text x={CX + R + 10} y={CY - 6}>
+      <g className="plot-text-sm fill-foreground font-medium">
+        <text x={CX + R + 14} y={CY - 5}>
+          +1
+        </text>
+        <text x={CX + R + 14} y={CY + 20} className="fill-muted-foreground">
           0°
         </text>
-        <text x={CX + R + 10} y={CY + 12}>
-          |V| max
+        <text x={CX - R - 14} y={CY - 5} textAnchor="end">
+          −1
         </text>
-        <text x={CX + R + 10} y={CY + 26}>
-          Z max
-        </text>
-        <text x={CX - R - 10} y={CY - 6} textAnchor="end">
+        <text
+          x={CX - R - 14}
+          y={CY + 20}
+          textAnchor="end"
+          className="fill-muted-foreground"
+        >
           180°
-        </text>
-        <text x={CX - R - 10} y={CY + 12} textAnchor="end">
-          |V| min
-        </text>
-        <text x={CX - R - 10} y={CY + 26} textAnchor="end">
-          Z min
         </text>
       </g>
 
@@ -219,19 +229,19 @@ function PolarPlane({
       />
       <text
         x={W - 8}
-        y={26}
+        y={22}
         textAnchor="end"
         className="plot-text-xs fill-foreground"
       >
-        toward the generator
+        Generator
       </text>
       <text
         x={W - 8}
-        y={42}
+        y={47}
         textAnchor="end"
         className="plot-text-xs fill-muted-foreground"
       >
-        clockwise, 720° per λ
+        Clockwise
       </text>
       <path
         d={arcPath(R + 22, 102, 148)}
@@ -240,11 +250,11 @@ function PolarPlane({
         strokeWidth={1}
         markerEnd="url(#cw-head)"
       />
-      <text x={8} y={26} className="plot-text-xs fill-muted-foreground">
-        toward the load
+      <text x={8} y={22} className="plot-text-xs fill-muted-foreground">
+        Load
       </text>
-      <text x={8} y={42} className="plot-text-xs fill-muted-foreground">
-        counterclockwise
+      <text x={8} y={47} className="plot-text-xs fill-muted-foreground">
+        Counterclockwise
       </text>
 
       {/* The path ρ(d) takes from the load to the input. */}
@@ -253,22 +263,44 @@ function PolarPlane({
           d={locusPath(rhoL, lengthWl, alphaPerWl)}
           fill="none"
           className="stroke-reflected"
-          strokeWidth={1.6}
-          strokeDasharray="5 4"
+          strokeWidth={2.2}
+          strokeDasharray="6 4"
         />
       ) : null}
 
       {/* |1 + ρ|: the distance from −1, which sets |V| at the probe. */}
       {onProbeChange !== undefined && loadMag > 0.005 ? (
         <g>
+          <path
+            d={`M${CX - R},${CY} H${CX} L${toX(rhoProbe)},${toY(rhoProbe)}Z`}
+            className="fill-incident/10"
+          />
+          <line
+            x1={CX - R}
+            y1={CY}
+            x2={CX}
+            y2={CY}
+            className="stroke-incident"
+            strokeWidth={2.4}
+          />
+          <line
+            x1={CX}
+            y1={CY}
+            x2={toX(rhoProbe)}
+            y2={toY(rhoProbe)}
+            className="stroke-reflected"
+            strokeDasharray="6 4"
+            strokeWidth={2.4}
+          />
           <line
             x1={CX - R}
             y1={CY}
             x2={toX(rhoProbe)}
             y2={toY(rhoProbe)}
             className="stroke-total"
-            strokeWidth={1.2}
-            strokeDasharray="2 3"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            strokeDasharray="1 6"
           />
           <circle cx={CX - R} cy={CY} r={3} className="fill-total" />
         </g>
@@ -280,18 +312,18 @@ function PolarPlane({
         y1={CY}
         x2={toX(rhoL)}
         y2={toY(rhoL)}
-        className="stroke-reflected"
-        strokeWidth={2}
+        className="stroke-reflected/60"
+        strokeWidth={1.4}
       />
       <circle cx={CX} cy={CY} r={2.5} className="fill-foreground" />
 
       {showInput && lengthWl > 0 && loadMag > 0.005 ? (
         <g>
           <rect
-            x={toX(rhoE) - 5}
-            y={toY(rhoE) - 5}
-            width={10}
-            height={10}
+            x={toX(rhoE) - 6}
+            y={toY(rhoE) - 6}
+            width={12}
+            height={12}
             className="fill-card stroke-total"
             strokeWidth={1.6}
           />
@@ -299,11 +331,11 @@ function PolarPlane({
           {abs(complex(rhoE.re - rhoL.re, rhoE.im - rhoL.im)) < 0.03 ? null : (
             <text
               x={toX(rhoE) + (rhoE.re >= 0 ? -9 : 9)}
-              y={toY(rhoE) + (rhoE.im >= 0 ? 20 : -10)}
+              y={toY(rhoE) + (rhoE.im >= 0 ? -10 : 20)}
               textAnchor={rhoE.re >= 0 ? 'end' : 'start'}
               className="plot-text-xs plot-halo fill-foreground"
             >
-              ρ<Sub>e</Sub>, input
+              ρ<Sub>e</Sub>
             </text>
           )}
         </g>
@@ -313,8 +345,12 @@ function PolarPlane({
         <circle
           cx={toX(rhoProbe)}
           cy={toY(rhoProbe)}
-          r={7}
-          className="fill-card stroke-cursor"
+          r={10}
+          className={
+            abs(complex(rhoE.re - rhoProbe.re, rhoE.im - rhoProbe.im)) < 0.06
+              ? 'fill-none stroke-cursor'
+              : 'fill-card stroke-cursor'
+          }
           strokeWidth={2.6}
         />
       ) : null}
@@ -322,15 +358,24 @@ function PolarPlane({
       <circle
         cx={toX(rhoL)}
         cy={toY(rhoL)}
-        r={onLoadChange !== undefined ? 7.5 : 5}
+        r={onLoadChange !== undefined ? 7 : 5}
         className={
           onLoadChange !== undefined ? 'fill-cursor' : 'fill-reflected'
         }
       />
       <text
-        x={toX(rhoL) + (rhoL.re >= 0 ? 11 : -11)}
-        y={toY(rhoL) + (rhoL.im >= 0 ? -9 : 18)}
-        textAnchor={rhoL.re >= 0 ? 'start' : 'end'}
+        x={toX(rhoL) + (rhoL.re >= 0 ? -12 : 12)}
+        y={
+          toY(rhoL) +
+          (Math.abs(rhoL.im) > 0.72
+            ? rhoL.im > 0
+              ? 22
+              : -15
+            : rhoL.im >= 0
+              ? -15
+              : 34)
+        }
+        textAnchor={rhoL.re >= 0 ? 'end' : 'start'}
         className="plot-text-sm plot-halo fill-reflected font-medium"
       >
         ρ<Sub>L</Sub>

@@ -1,70 +1,114 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { EquationReveal } from '@/components/EquationReveal.tsx'
 import { BounceWorkbench } from '@/components/figures/BounceWorkbench.tsx'
 import { LessonLayout, P, ProseSection } from '@/components/LessonLayout.tsx'
 import type { TocItem } from '@/components/LessonToc.tsx'
+import { MathText } from '@/components/MathText.tsx'
 import { PredictionPrompt } from '@/components/PredictionPrompt.tsx'
+import {
+  aprilSnapshotQuestion,
+  aprilSnapshot,
+  defaultTransientState,
+} from '@/content/transient-presets.ts'
 
 const tex = String.raw
 
 const toc: ReadonlyArray<TocItem> = [
   { id: 'top', title: 'The question' },
-  { id: 'workbench', title: 'Workbench' },
-  { id: 'predict', title: 'Predict' },
-  { id: 'ends', title: 'What each end sends back' },
-  { id: 'reading', title: 'Reading the diagram' },
+  { id: 'workbench', title: 'Follow the echo' },
+  { id: 'predict', title: 'The first current' },
+  { id: 'ends', title: 'Why a wave turns back' },
+  { id: 'reading', title: 'A slice through time' },
+  { id: 'snapshot', title: 'April 2026 P3' },
   { id: 'steady', title: 'Where it settles' },
 ]
 
 function TransientsPage() {
+  const [example, setExample] = useState(0)
   return (
     <LessonLayout
-      eyebrow="Unit 02, Tema 2A"
+      eyebrow="Unit 02 / Transients"
       title="Bounces on a line"
-      lead={tex`Close the switch and the generator sees only the line impedance $Z_0$ for one full round trip $2T$. After that, every step on the line happens when a wave hits an end and reflects back.`}
+      lead={tex`How soon can the generator tell a short circuit from a matched load? Try both. Drag the red line up and watch the current at the left end.`}
       toc={toc}
     >
-      <BounceWorkbench />
+      <BounceWorkbench
+        key={example}
+        initial={example === 0 ? defaultTransientState : aprilSnapshot.state}
+      />
 
       <PredictionPrompt
         id="predict"
-        eyebrow="Predict before checking"
-        question={tex`A 5 V step behind $R_g = 100\ \Omega$ drives a $50\ \Omega$ line that ends in a short circuit. What current enters the line just after $t = 0$?`}
-        options={['33.3 mA', '50 mA', '0 mA, because the short takes it all']}
+        eyebrow="Predict the first reading"
+        question={tex`A $5\ \text{V}$ source with $100\ \Omega$ of internal resistance drives a $50\ \Omega$ line. The far end is shorted. What current leaves the generator just after switch-on?`}
+        options={['33.3 mA', '50 mA', '0 mA']}
         correct={0}
-        explanation={tex`Until $t = 2T$, no echo has returned from the load, so the generator sees only $Z_0$ and launches $I_1^+ = V_g/(R_g + Z_0) = 5/150\ \text{A} = 33.3\ \text{mA}$. The short circuit only determines the reflection that starts back at $t = T$. Set $R_L$ to $0\ \Omega$ on the workbench and check the first copper line at the bottom of the diagram.`}
+        explanation={tex`The first wave needs one trip $T$ to reach the short and another to bring news back. Until $2T$, the generator drives just $Z_0$. Divide $5\ \text{V}$ by $100+50\ \Omega$ to get $33.3\ \text{mA}$. The $50\ \text{mA}$ reading comes only after the echoes settle.`}
       />
 
-      <ProseSection id="ends" title="What each end sends back">
-        <P>{tex`When a forward copper wave reaches the load, Ohm's law at $R_L$ forces the total voltage and current to match the load resistance. To satisfy that condition, the load launches a backward blue dashed wave whose voltage is $\rho_L$ times the wave that arrived. When that echo returns to the input, the generator resistance $R_g$ reflects it forward again with coefficient $\rho_g$.`}</P>
-        <P>{tex`A current wave carries the sign of its travel direction, so a wave heading back toward the generator has current $-V^-/Z_0$. Because of that minus sign, current mode labels the top of the diagram with $-\rho_g$ and $-\rho_L$. Switch between Current and Voltage on the workbench and compare the numbers on the same segment.`}</P>
+      <ProseSection id="ends" title="Why a wave turns back">
+        <P>{tex`Choose Short, then Voltage. Watch the right end at $T$, the time it takes to cross the cable once. A copper wave brings voltage to a point where the two wires touch. How can the voltage there stay zero?`}</P>
+        <P>{tex`The short launches an equal, upside-down wave. The two voltages cancel. Now switch to Current. The blue wave has reversed both its voltage and its direction of travel, so the two currents add. That double reversal is the minus sign in $I^-=-V^-/Z_0$.`}</P>
+        <P>{tex`Choose Match load. The incoming wave already has the voltage-to-current ratio the load demands, so the dashed path disappears. Any other resistance needs an echo just large enough to bring the ratio to $R_L$.`}</P>
         <EquationReveal
-          sentence={tex`Each end reflects a voltage wave by $\rho$, and reflects a current wave by $-\rho$.`}
-          equation={tex`\rho_g = \frac{R_g - Z_0}{R_g + Z_0},\quad \rho_L = \frac{R_L - Z_0}{R_L + Z_0} \qquad V^- = \rho\,V^+,\quad I^- = -\rho\,I^+ \qquad V_1^+ = V_g\,\frac{Z_0}{Z_0 + R_g}`}
+          sentence={tex`Add the two voltages and subtract the returning wave’s contribution to current. Solve Ohm’s law at the load for the fraction of voltage that comes back.`}
+          equation={tex`V^++V^-=R_L\,\frac{V^+-V^-}{Z_0} \qquad \rho_L=\frac{V^-}{V^+}=\frac{R_L-Z_0}{R_L+Z_0} \qquad I^-=-\rho_L I^+`}
+        />
+        <P>{tex`The echo finds a second boundary at the generator. The source voltage has held steady since switch-on, so only its internal resistance responds to the arriving change. Swap $R_L$ for $R_g$ to get the next reflection.`}</P>
+        <EquationReveal
+          sentence={tex`The source and line divide the original step. On later visits only the mismatch at the generator determines what goes back out.`}
+          equation={tex`V_1^+=V_g\frac{Z_0}{R_g+Z_0} \qquad \rho_g=\frac{R_g-Z_0}{R_g+Z_0}`}
         />
       </ProseSection>
 
-      <ProseSection id="reading" title="Reading the diagram">
-        <P>{tex`Each spot inside the diagram represents one position $z$ across the line at one time $t$ upward. Every copper or blue segment passing below that spot has already arrived there, so the voltage or current at that instant is the sum of their labels. Dragging the crimson horizontal line evaluates that sum across the whole line and plots the step profile below.`}</P>
-        <P>{tex`Select the April 2026 P3 preset and keep the crimson line at $2.75T$. The third wave left the generator at $2T$ and has traveled three quarters of the 18 m line, reaching 13.5 m. Behind that wavefront three waves add up to 132.57 mA, while ahead of it only two waves have arrived, giving 137.14 mA. That single step in the bottom plot is the exam answer.`}</P>
-        <P>{tex`The staircase on the right runs the same sum at the load $z = \ell$ as time moves upward. April 2025 P3 asks for that curve up to $6\ \mu\text{s}$, where the load current stays at 0 until $T$, jumps to 37.04 mA, and settles to 35.67 mA from $3T$ onward.`}</P>
+      <ProseSection id="reading" title="A slice through time">
+        <P>{tex`Read upward from the bottom left. A diagonal crosses the width of the line in one trip. Hold a finger at one position and count every diagonal below the red line. Add their signed labels to get the reading there.`}</P>
+        <P>{tex`Now look across the cable at that same instant. Where the red line cuts a diagonal, one side has seen an extra wave. Follow the red dots straight down to the step in the snapshot. Drag the time line upward and the step moves sideways.`}</P>
+        <P>{tex`The staircase on the right keeps a history at the load. In April 2025 P3 the first wave arrives at $T=1.75\ \mu\text{s}$, raising the current from zero to $37.04\ \text{mA}$. At $3T$ it drops to $35.67\ \text{mA}$. That’s the last change before the exam’s cutoff at $6\ \mu\text{s}$. The dotted line marks the eventual $35.71\ \text{mA}$.`}</P>
+      </ProseSection>
+
+      <ProseSection id="snapshot" title="April 2026 P3">
+        <blockquote
+          className="border-y border-border-strong py-4 font-serif text-xl leading-7"
+          lang="ca"
+        >
+          <MathText text={aprilSnapshotQuestion} />
+        </blockquote>
+        <P>{tex`A $20\ \text{V}$ step behind $50\ \Omega$ drives an $18\ \text{m}$ line ending in $100\ \Omega$. One crossing takes $80\ \text{ns}$. At $220\ \text{ns}$ the wave has made two full crossings and three quarters of a third. Sketch the step before you add the currents.`}</P>
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-sm border border-border-strong bg-card px-3 py-2 text-sm hover:border-foreground focus-visible:outline-ring"
+          onClick={() => {
+            setExample((value) => value + 1)
+            document.getElementById('workbench')?.scrollIntoView()
+          }}
+        >
+          Show the 220 ns snapshot{' '}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+        <EquationReveal
+          sentence={tex`Two waves have crossed the whole cable. The third has only reached $13.5\ \text{m}$, so add its negative current on the generator side alone.`}
+          equation={tex`I_1^+=160\ \text{mA} \qquad I_2^-=-\rho_L I_1^+=-22.86\ \text{mA} \qquad I_3^+=-\rho_g I_2^-=-4.57\ \text{mA} \qquad I(z<13.5\,\text{m})=132.57\ \text{mA} \qquad I(z>13.5\,\text{m})=137.14\ \text{mA}`}
+        />
       </ProseSection>
 
       <ProseSection id="steady" title="Where it settles">
-        <P>{tex`Each round trip multiplies the wave amplitude by $\rho_g\rho_L$. Unless both ends reflect everything, $|\rho_g\rho_L| < 1$ and the bounces form a converging geometric series. After enough trips the line drops out of the circuit, leaving only the generator connected directly to the load, at the level marked by the dotted steady-state lines.`}</P>
+        <P>{tex`Follow two consecutive copper arrows. Between them the wave has bounced once at each end. The next arrow is the previous one multiplied by $\rho_L\rho_g$. If the product is negative the corrections alternate. If its magnitude is less than one they eventually die away.`}</P>
+        <P>{tex`At the load, each arrival brings its own reflection at that same instant. Together they contribute $1+\rho_L$ times the arriving voltage. Add all these pairs and the line impedance drops out.`}</P>
         <EquationReveal
-          sentence={tex`In steady state, the transmission line drops out and only the generator and load remain.`}
-          equation={tex`V_L(\infty) = V_1^+\,(1+\rho_L)\bigl(1 + \rho_g\rho_L + (\rho_g\rho_L)^2 + \cdots\bigr) = V_1^+\,\frac{1+\rho_L}{1-\rho_g\rho_L} = V_g\,\frac{R_L}{R_g + R_L}`}
+          sentence={tex`For a constant step on an ideal line, the converging series gives the same final current as a wire connecting the two resistances.`}
+          equation={tex`V_L(\infty)=V_1^+(1+\rho_L)\sum_{n=0}^{\infty}(\rho_g\rho_L)^n \qquad V_L(\infty)=V_1^+\frac{1+\rho_L}{1-\rho_g\rho_L} \qquad I(\infty)=\frac{V_g}{R_g+R_L}`}
         />
-        <P>{tex`In sinusoidal steady state, that same geometric series returns with complex phases attached, producing the round-trip factor $1/(1-\rho_g\rho_e)$ on the incident wave.`}</P>
+        <P>{tex`For April 2026 P3 that gives $20\ \text{V}/150\ \Omega=133.33\ \text{mA}$ everywhere. Now imagine the source oscillating. Each return has picked up a phase shift, so the same series adds arrows that can turn.`}</P>
         <p>
           <Link
             to="/standing-waves#bounces"
             className="inline-flex items-center gap-2 text-[16px] underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
           >
-            The same series on the standing-wave workbench
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Follow the same round trips with a sinusoidal source
+            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>
         </p>
       </ProseSection>

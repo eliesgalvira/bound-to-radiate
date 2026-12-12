@@ -28,12 +28,12 @@ function PredictionPrompt({
   return (
     <section
       id={id}
-      className="my-10 scroll-mt-24 rounded-lg border border-border bg-card px-4 py-5 sm:px-6"
+      className="plate my-10 scroll-mt-28 px-4 py-5 sm:px-6 xl:scroll-mt-16"
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+      <p className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-incident-ink">
         {eyebrow}
       </p>
-      <p className="mt-2 font-serif text-xl leading-snug">
+      <p className="mt-2 max-w-[64ch] text-pretty font-serif text-[22px] leading-snug">
         <MathText text={question} />
       </p>
       <div className="mt-4 flex flex-wrap gap-2">

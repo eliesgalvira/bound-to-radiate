@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils.ts'
 type FigureShellProps = {
   readonly id?: string
   readonly title?: string
+  readonly number?: string
   /** Right of the title: a mode switch or a short instruction. */
   readonly aside?: ReactNode
   readonly children: ReactNode
@@ -20,6 +21,7 @@ type FigureShellProps = {
 function FigureShell({
   id,
   title,
+  number,
   aside,
   children,
   readouts,
@@ -30,23 +32,28 @@ function FigureShell({
     <figure
       id={id}
       className={cn(
-        'scroll-mt-24 overflow-hidden rounded-lg border border-border bg-card',
+        'plate scroll-mt-28 overflow-hidden xl:scroll-mt-16',
         className,
       )}
     >
       {title !== undefined || aside !== undefined ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-3.5 py-3.5 sm:px-5">
           {title !== undefined ? (
-            <h2 className="font-serif text-lg font-semibold leading-snug sm:text-xl">
+            <h2 className="flex items-center gap-4 font-serif text-[20px] font-semibold leading-tight sm:text-[23px]">
+              {number !== undefined ? (
+                <span className="shrink-0 font-mono text-xs font-medium tracking-wider text-incident-ink max-sm:hidden">
+                  FIG. {number}
+                </span>
+              ) : null}
               <MathText text={title} />
             </h2>
           ) : null}
           {aside}
         </div>
       ) : null}
-      <div className="min-w-0">{children}</div>
+      <div className="plot-paper min-w-0">{children}</div>
       {readouts !== undefined ? (
-        <dl className="grid grid-cols-1 border-t border-border min-[480px]:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid grid-cols-1 border-t border-border bg-background/50 min-[560px]:grid-cols-2 lg:grid-cols-3">
           {readouts}
         </dl>
       ) : null}
@@ -69,8 +76,8 @@ type ReadoutProps = {
 function Readout({ label, value, detail }: ReadoutProps) {
   return (
     <div className="-mb-px -mr-px border-b border-r border-border px-4 py-3 sm:px-5">
-      <dt className="font-mono text-[12px] text-muted-foreground">{label}</dt>
-      <dd className="mt-1 font-mono text-[17px] tabular-nums leading-snug text-foreground">
+      <dt className="font-mono text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 font-mono text-base font-medium tabular-nums leading-snug text-foreground">
         {value}
       </dd>
       {detail !== undefined ? (

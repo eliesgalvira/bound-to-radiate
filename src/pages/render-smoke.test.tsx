@@ -24,8 +24,9 @@ describe('every page renders with its figure', () => {
   it('home: wordmark, hero figure and the unit index', () => {
     const html = render('/')
     expect(html).toContain('aria-label="Bound to Radiate"')
-    expect(html).toContain('What happens at the end of the line?')
-    expect(html).toContain('Six units, in syllabus order')
+    expect(html).toContain('aria-label="Antenna"')
+    expect(html).toContain('href="/transients"')
+    expect(html).toContain('href="/standing-waves"')
   })
 
   it('standing waves: the polar plane and the envelope', () => {

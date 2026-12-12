@@ -19,7 +19,7 @@ function EquationReveal({
   return (
     <div
       className={cn(
-        'my-6 rounded-lg border border-border bg-card px-4 py-4 sm:px-5',
+        'my-6 border-y border-border-strong bg-card/60 px-4 py-4 sm:px-5',
         className,
       )}
     >
@@ -33,7 +33,7 @@ function EquationReveal({
           onClick={() => {
             setOpen((value) => !value)
           }}
-          className="shrink-0 rounded-md border border-border-strong px-3 py-1 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="shrink-0 rounded-sm border border-border-strong bg-card px-3 py-2 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {open ? 'Hide the equation' : 'Show the equation'}
         </button>

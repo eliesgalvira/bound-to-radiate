@@ -6,6 +6,7 @@ import {
   rhoLoad,
   sampleAt,
   steadyState,
+  stepSnapshot,
   type TransientCircuit,
 } from '@/domain/lines/transient.ts'
 
@@ -27,6 +28,11 @@ describe('DC step, wave by wave (Tema 2A)', () => {
     close(rhoGenerator(april2025), 1 / 3, 1e-12)
     close(rhoLoad(april2025), -1 / 9, 1e-12)
     close(firstWave(april2025) / april2025.z0, 0.033333, 1e-6)
+    const returning = stepSnapshot(april2025, 1.75)
+    close(returning.position, 0.25, 1e-12)
+    close(returning.input.current, 1 / 30, 1e-12)
+    close(returning.load.current, 0.03704, 1e-5)
+    close(stepSnapshot(april2025, 2).input.current, 0.0358, 1e-5)
   })
 
   it('April 2025 P3: load current 0, 37.04, 35.67 mA, settling at 35.71 mA', () => {
@@ -69,8 +75,20 @@ describe('DC step, wave by wave (Tema 2A)', () => {
     }
     close(rhoLoad(circuit), 0.1429, 1e-4)
     close(rhoGenerator(circuit), -0.2, 1e-12)
-    close(sampleAt(circuit, 5 / 18, 2.75).current, 0.13257, 1e-5)
-    close(sampleAt(circuit, 16 / 18, 2.75).current, 0.13714, 1e-5)
+    const snapshot = stepSnapshot(circuit, 2.75)
+    close(snapshot.position * 18, 13.5, 1e-12)
+    close(snapshot.input.current, 0.13257, 1e-5)
+    close(snapshot.load.current, 0.13714, 1e-5)
+    close(
+      sampleAt(circuit, 5 / 18, 2.75).current,
+      snapshot.input.current,
+      1e-12,
+    )
+    close(
+      sampleAt(circuit, 16 / 18, 2.75).current,
+      snapshot.load.current,
+      1e-12,
+    )
     close(steadyState(circuit).current, 0.13333, 1e-5)
   })
 })

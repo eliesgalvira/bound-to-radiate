@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Chip, Segmented, SliderControl } from '@/components/controls.tsx'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
+import {
+  Chip,
+  PlayButton,
+  Segmented,
+  SliderControl,
+} from '@/components/controls.tsx'
 import { MathText } from '@/components/MathText.tsx'
 import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
 import { FigureShell, Readout } from '@/components/figures/FigureShell.tsx'
@@ -11,8 +17,9 @@ import {
   linePresets,
   matchesPreset,
 } from '@/content/line-presets.ts'
-import { complex } from '@/domain/lines/complex.ts'
+import { abs, complex } from '@/domain/lines/complex.ts'
 import {
+  extremaPositions,
   impedanceFromReflection,
   NEPER_TO_DB,
   pointAt,
@@ -20,57 +27,30 @@ import {
 } from '@/domain/lines/sinusoidal.ts'
 import { fixed, polarText, rectangular, si, sig } from '@/lib/format.ts'
 
-type StandingWaveWorkbenchProps = {
-  /** A preset id to load from outside, e.g. a button in the prose. */
-  readonly requestedPreset: {
-    readonly id: string
-    readonly nonce: number
-  } | null
-}
-
-function useAnimationPhase(playing: boolean) {
-  const [omegaT, setOmegaT] = useState(0)
-  useEffect(() => {
-    if (!playing) {
-      return
-    }
-    let frame = 0
-    let last = performance.now()
-    const tick = (now: number) => {
-      // One period every 1.6 s.
-      setOmegaT(
-        (phase) =>
-          (phase + ((now - last) / 1600) * 2 * Math.PI) % (2 * Math.PI),
-      )
-      last = now
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(frame)
-    }
-  }, [playing])
-  return omegaT
-}
-
-function StandingWaveWorkbench({
-  requestedPreset,
-}: StandingWaveWorkbenchProps) {
-  const [state, setState] = useState<LineState>(defaultLineState)
+function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
+  const [state, setState] = useState(initial)
   const [playing, setPlaying] = useState(false)
-  const [handledNonce, setHandledNonce] = useState(0)
-  const omegaT = useAnimationPhase(playing)
-
-  // A preset requested from the prose is applied once, during render.
-  if (requestedPreset !== null && requestedPreset.nonce !== handledNonce) {
-    const preset = linePresets.find((p) => p.id === requestedPreset.id)
-    setHandledNonce(requestedPreset.nonce)
-    if (preset !== undefined) {
-      setState(preset.state)
+  const frame = useRef(0)
+  const stop = () => cancelAnimationFrame(frame.current)
+  useEffect(() => stop, [])
+  // Interpolate cable distance so the ring follows the arc or spiral.
+  const walkTo = (destination: number) => {
+    stop()
+    const from = state.probeWl
+    const start = performance.now()
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    const step = (now: number) => {
+      const t = reduced ? 1 : Math.max(0, Math.min(1, (now - start) / 650))
+      const probeWl = t === 1 ? destination : from + (destination - from) * t
+      setState((current) => ({ ...current, probeWl }))
+      if (t < 1) frame.current = requestAnimationFrame(step)
     }
+    step(start)
   }
-
   const set = (patch: Partial<LineState>) => {
+    stop()
     setState((current) => {
       const next = { ...current, ...patch }
       return { ...next, probeWl: Math.min(next.probeWl, next.lengthWl) }
@@ -97,6 +77,19 @@ function StandingWaveWorkbench({
   const unit = state.amplitude === 'rms' ? 'V rms' : 'V peak'
   const turned = fixed(720 * state.probeWl, 0)
 
+  const { maxima, minima } = extremaPositions(solution.rhoL, state.lengthWl)
+  const peak = maxima[0]
+  const dip = minima[0]
+  const matched = abs(solution.rhoL) < 1e-12
+  const aligned = Math.abs(probe.rho.im) < 1e-7
+  const ratio = abs(probe.v) / abs(probe.vPlus)
+  const observation = matched
+    ? 'No echo. The voltage follows the incident wave.'
+    : aligned
+      ? probe.rho.re > 0
+        ? 'In phase. The amplitudes add.'
+        : 'Half a turn apart. The amplitudes subtract.'
+      : 'The dotted length scales the incident voltage.'
   const readouts = (
     <>
       <Readout
@@ -117,17 +110,32 @@ function StandingWaveWorkbench({
         value={<>ROE = {sig(solution.vswrLoad, 4)}</>}
         detail={
           <>
-            Z<sub>max</sub> = {sig(solution.zMax, 4)} Ω, Z<sub>min</sub> ={' '}
-            {sig(solution.zMin, 4)} Ω
+            {alphaPerWl > 0 ? (
+              <>ROE at input = {sig(solution.vswrIn, 4)}</>
+            ) : (
+              <>
+                Z<sub>max</sub> = {sig(solution.zMax, 4)} Ω, Z<sub>min</sub> ={' '}
+                {sig(solution.zMin, 4)} Ω
+              </>
+            )}
           </>
         }
       />
       <Readout
-        label={`Probe at z = −${fixed(state.probeWl, 3)}λ`}
+        label={
+          state.probeWl === 0
+            ? 'Probe at load'
+            : `Probe at z = −${fixed(state.probeWl, 3)}λ`
+        }
         value={<>ρ(z) = {polarText(probe.rho)}</>}
         detail={
           <>
-            {turned}° clockwise from ρ<sub>L</sub>, Z = {rectangular(probe.z)} Ω
+            {matched ? null : (
+              <>
+                {turned}° clockwise from ρ<sub>L</sub>
+              </>
+            )}
+            <span className="block">Z = {rectangular(probe.z)} Ω</span>
           </>
         }
       />
@@ -196,6 +204,8 @@ function StandingWaveWorkbench({
             key={preset.id}
             active={activePreset?.id === preset.id}
             onClick={() => {
+              stop()
+              setPlaying(false)
               setState(preset.state)
             }}
           >
@@ -213,7 +223,7 @@ function StandingWaveWorkbench({
           label="Load resistance $R_L$"
           value={state.rl}
           min={0}
-          max={300}
+          max={Math.max(300, Math.ceil(state.rl))}
           step={0.5}
           display={`${fixed(state.rl, 1)} Ω`}
           onChange={(rl) => {
@@ -223,8 +233,8 @@ function StandingWaveWorkbench({
         <SliderControl
           label="Load reactance $X_L$"
           value={state.xl}
-          min={-200}
-          max={200}
+          min={Math.min(-200, Math.floor(state.xl))}
+          max={Math.max(200, Math.ceil(state.xl))}
           step={0.5}
           display={`${fixed(state.xl, 1)} Ω`}
           onChange={(xl) => {
@@ -330,22 +340,55 @@ function StandingWaveWorkbench({
   return (
     <FigureShell
       id="workbench"
+      title="From a peak to a dip"
+      number="03"
       aside={
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Drag the crimson disc to change the load, or the crimson ring to
-            move the probe.
-          </p>
+        <div className="flex flex-wrap items-center gap-2 max-[370px]:gap-1 max-[370px]:[&>button]:px-2">
+          {alphaPerWl === 0 ? (
+            <>
+              {peak !== undefined ? (
+                <Chip
+                  active={Math.abs(state.probeWl - peak) < 1e-6}
+                  onClick={() => walkTo(peak)}
+                >
+                  Peak
+                </Chip>
+              ) : null}
+              {dip !== undefined ? (
+                <Chip
+                  active={Math.abs(state.probeWl - dip) < 1e-6}
+                  onClick={() => walkTo(dip)}
+                >
+                  Dip
+                </Chip>
+              ) : null}
+            </>
+          ) : (
+            <Chip active={false} onClick={() => set({ lossDbPerWl: 0 })}>
+              Remove loss
+            </Chip>
+          )}
+          <Chip active={matched} onClick={() => set({ rl: state.z0, xl: 0 })}>
+            Match load
+          </Chip>
           <button
             type="button"
-            aria-pressed={playing}
+            className="grid size-9 place-items-center rounded-sm hover:bg-muted focus-visible:outline-ring"
+            aria-label="Reset line"
+            title="Reset line"
             onClick={() => {
-              setPlaying((value) => !value)
+              stop()
+              setState(defaultLineState)
+              setPlaying(false)
             }}
-            className="rounded-md border border-border-strong px-3 py-1.5 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            {playing ? 'Pause v(z, t)' : 'Play v(z, t)'}
+            <RotateCcw className="size-4" aria-hidden="true" />
           </button>
+          <PlayButton
+            label="wave"
+            playing={playing}
+            onToggle={() => setPlaying(!playing)}
+          />
         </div>
       }
       readouts={readouts}
@@ -353,8 +396,9 @@ function StandingWaveWorkbench({
     >
       <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
-          <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-            Polar ρ-plane
+          <p className="mb-1 text-[13px] text-muted-foreground">
+            <span className="font-medium text-foreground">Polar plane</span>{' '}
+            &nbsp; Drag the disc to change the load.
           </p>
           <div className="mx-auto max-w-[460px]">
             <PolarPlane
@@ -372,8 +416,13 @@ function StandingWaveWorkbench({
           </div>
         </div>
         <div className="p-3 sm:p-4">
-          <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-            Voltage along the line, {playing ? 'v(z, t) and ±|V(z)|' : '|V(z)|'}
+          <p className="mb-1 text-[13px] text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {playing
+                ? `Wave on ${state.amplitude} scale`
+                : 'Voltage envelope'}
+            </span>{' '}
+            &nbsp; Drag the ring to move the probe.
           </p>
           <EnvelopePlot
             solution={solution}
@@ -381,12 +430,22 @@ function StandingWaveWorkbench({
             onProbeChange={(probeWl) => {
               set({ probeWl })
             }}
-            omegaT={playing ? omegaT : null}
+            playing={playing}
             unit={unit}
             generatorLabel={`generator, Rg = ${fixed(rg, 0)} Ω`}
             loadLabel="load, z = 0"
           />
         </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border bg-muted/75 px-4 py-3 sm:px-5">
+        <p className="font-serif text-[19px] font-semibold">{observation}</p>
+        <p className="font-mono text-sm sm:text-base" aria-live="polite">
+          <span className="text-incident-ink">
+            {sig(abs(probe.vPlus), 3)} V
+          </span>{' '}
+          × {sig(ratio, 3)} ≈{' '}
+          <span className="font-medium">{sig(abs(probe.v), 3)} V</span>
+        </p>
       </div>
     </FigureShell>
   )

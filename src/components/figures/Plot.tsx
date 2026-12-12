@@ -71,7 +71,7 @@ function Plot({
       aria-label={ariaLabel}
       className={cn(
         'block h-auto w-full select-none',
-        onPointer !== undefined && 'touch-none',
+        onPointer !== undefined && 'touch-none cursor-crosshair',
         className,
       )}
       onPointerDown={(event) => {

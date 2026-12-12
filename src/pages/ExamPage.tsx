@@ -6,7 +6,11 @@ import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
 import { PlaneMarks } from '@/components/figures/PlaneMarks.tsx'
 import { PolarPlane } from '@/components/figures/PolarPlane.tsx'
 import { MathBlock, MathText } from '@/components/MathText.tsx'
-import { type WorkedProblem, workedProblems } from '@/content/problems.ts'
+import {
+  type ProblemStep,
+  type WorkedProblem,
+  workedProblems,
+} from '@/content/problems.ts'
 import { solveLine } from '@/domain/lines/sinusoidal.ts'
 import { fixed } from '@/lib/format.ts'
 import { cn } from '@/lib/utils.ts'
@@ -49,7 +53,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
                 to={`/exams/${p.id}`}
                 aria-current={p.id === problem.id ? 'page' : undefined}
                 className={cn(
-                  'rounded-full border px-3 py-1 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'rounded-sm border px-3 py-2 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   p.id === problem.id
                     ? 'border-foreground bg-foreground text-card'
                     : 'border-border-strong hover:border-foreground',
@@ -60,7 +64,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
             ))}
           </nav>
         </div>
-        <h1 className="mt-2 font-serif text-[30px] font-semibold leading-tight sm:text-[36px]">
+        <h1 className="mt-3 text-balance font-serif text-[32px] font-semibold leading-tight tracking-tight sm:text-[40px]">
           {problem.title}
         </h1>
       </div>
@@ -68,7 +72,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
       {/* The statement stays in view while the steps change. */}
       <section
         aria-label="Statement"
-        className="z-10 -mx-4 mt-5 sm:sticky sm:top-14 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border sm:bg-card/95 sm:px-5"
+        className="z-10 -mx-4 mt-5 sm:sticky sm:top-14 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-sm sm:border sm:bg-card/95 sm:px-5"
       >
         <p className="text-[15px] leading-7">
           <MathText text={`$${problem.givens}$`} />
@@ -101,126 +105,143 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
         </details>
       </section>
 
-      <ol className="mt-6 flex flex-wrap gap-2" aria-label="Steps">
-        {problem.steps.map((s, index) => (
-          <li key={s.title}>
+      <section className="plate mt-5 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+          <div className="min-w-0 flex-1 basis-64">
+            <label
+              htmlFor="exam-step"
+              className="font-mono text-xs font-medium uppercase tracking-wider text-incident-ink"
+            >
+              Step {stepIndex + 1} of {problem.steps.length}
+            </label>
+            <select
+              id="exam-step"
+              className="block w-full max-w-[26rem] cursor-pointer bg-transparent py-1 font-serif text-lg font-semibold sm:text-[22px]"
+              value={stepIndex}
+              onChange={(event) => setStepIndex(Number(event.target.value))}
+            >
+              {problem.steps.map((item, index) => (
+                <option key={item.title} value={index}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2">
             <button
               type="button"
-              aria-current={index === stepIndex ? 'step' : undefined}
-              onClick={() => {
-                setStepIndex(index)
-              }}
-              className={cn(
-                'rounded-md border px-3 py-1.5 text-left text-[13.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                index === stepIndex
-                  ? 'border-foreground bg-foreground text-card'
-                  : 'border-border-strong hover:border-foreground',
-              )}
+              disabled={stepIndex === 0}
+              onClick={() => setStepIndex(stepIndex - 1)}
+              className="inline-flex items-center gap-2 rounded-sm border border-border-strong px-3 py-2 text-sm enabled:hover:border-foreground disabled:opacity-40 focus-visible:outline-ring"
             >
-              <span className="font-mono tabular-nums">{index + 1}</span>{' '}
-              {s.title}
+              <ArrowLeft className="size-4" aria-hidden="true" /> Previous
             </button>
-          </li>
-        ))}
-      </ol>
-
-      <section
-        aria-live="polite"
-        className="mt-5 rounded-lg border border-border bg-card px-4 py-5 sm:px-6"
-      >
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-          Step {stepIndex + 1} of {problem.steps.length}
-        </p>
-        <h2 className="mt-1 font-serif text-2xl font-semibold">{step.title}</h2>
-        <p className="mt-3 max-w-[70ch] text-[17px] leading-[1.75]">
-          <MathText text={step.body} />
-        </p>
-        {step.equation !== undefined ? (
-          <MathBlock latex={step.equation} className="mt-3" />
-        ) : null}
-        {step.result !== undefined ? (
-          <MathBlock latex={step.result} boxed className="mt-3" />
-        ) : null}
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={stepIndex === 0}
-            onClick={() => {
-              setStepIndex((index) => Math.max(0, index - 1))
-            }}
-            className="inline-flex items-center gap-2 rounded-md border border-border-strong px-3 py-1.5 text-[14px] enabled:hover:border-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Previous
-          </button>
-          <button
-            type="button"
-            disabled={stepIndex === last}
-            onClick={() => {
-              setStepIndex((index) => Math.min(last, index + 1))
-            }}
-            className="inline-flex items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-[14px] text-card enabled:hover:bg-foreground/90 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Next step
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              disabled={stepIndex === last}
+              onClick={() => setStepIndex(stepIndex + 1)}
+              className="inline-flex items-center gap-2 rounded-sm bg-foreground px-3 py-2 text-sm text-card enabled:hover:bg-foreground/90 disabled:opacity-40 focus-visible:outline-ring"
+            >
+              Next step <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </section>
-
-      <figure className="mt-5 overflow-hidden rounded-lg border border-border bg-card">
-        <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
-            <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-              Polar ρ-plane
-            </p>
-            <div className="mx-auto max-w-[460px]">
-              <PolarPlane
-                rhoL={solution.rhoL}
-                lengthWl={problem.circuit.lengthWl}
-                alphaPerWl={0}
+        <div
+          key={step.title}
+          className="border-b border-border px-4 py-4 sm:px-5"
+        >
+          <p
+            aria-live="polite"
+            className="max-w-[68ch] text-pretty font-serif text-[21px] leading-snug"
+          >
+            <MathText text={step.prompt} />
+          </p>
+          <Calculation step={step} />
+        </div>
+        <figure className="plot-paper">
+          <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
+              <p className="mb-1 font-mono text-[12px] text-muted-foreground">
+                Polar ρ-plane
+              </p>
+              <div className="mx-auto max-w-[460px]">
+                <PolarPlane
+                  rhoL={solution.rhoL}
+                  lengthWl={problem.circuit.lengthWl}
+                  alphaPerWl={0}
+                  probeWl={probeWl}
+                  onProbeChange={(wl) => {
+                    setProbe({ step: stepIndex, wl })
+                  }}
+                  overlay={
+                    <PlaneMarks marks={step.marks} rhoL={solution.rhoL} />
+                  }
+                />
+              </div>
+            </div>
+            <div className="p-3 sm:p-4">
+              <p className="mb-1 font-mono text-[12px] text-muted-foreground">
+                Voltage along the line, |V(z)|
+              </p>
+              <EnvelopePlot
+                solution={solution}
                 probeWl={probeWl}
                 onProbeChange={(wl) => {
                   setProbe({ step: stepIndex, wl })
                 }}
-                overlay={<PlaneMarks marks={step.marks} rhoL={solution.rhoL} />}
+                unit={problem.circuit.amplitude === 'rms' ? 'V rms' : 'V peak'}
+                generatorLabel={problem.generatorLabel}
+                loadLabel="load, z = 0"
               />
             </div>
           </div>
-          <div className="p-3 sm:p-4">
-            <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-              Voltage along the line, |V(z)|
-            </p>
-            <EnvelopePlot
-              solution={solution}
-              probeWl={probeWl}
-              onProbeChange={(wl) => {
-                setProbe({ step: stepIndex, wl })
-              }}
-              omegaT={null}
-              unit={problem.circuit.amplitude === 'rms' ? 'V rms' : 'V peak'}
-              generatorLabel={problem.generatorLabel}
-              loadLabel="load, z = 0"
-            />
+          <div className="border-t border-border bg-muted/75 px-4 py-3 sm:px-5">
+            <div>
+              <SliderControl
+                label="Probe position $z$"
+                value={probeWl}
+                min={0}
+                max={problem.circuit.lengthWl}
+                step={0.0025}
+                display={probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
+                onChange={(wl) => {
+                  setProbe({ step: stepIndex, wl })
+                }}
+              />
+            </div>
           </div>
-        </div>
-        <div className="border-t border-border px-4 py-4 sm:px-5">
-          <div className="max-w-md">
-            <SliderControl
-              label="Probe position $z$"
-              value={probeWl}
-              min={0}
-              max={problem.circuit.lengthWl}
-              step={0.0025}
-              display={probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
-              onChange={(wl) => {
-                setProbe({ step: stepIndex, wl })
-              }}
-            />
-          </div>
-        </div>
-      </figure>
+        </figure>
+      </section>
     </div>
   )
 }
 
+function Calculation({ step }: { readonly step: ProblemStep }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="mt-2 py-1 text-sm font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground focus-visible:outline-ring"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Hide calculation' : 'Show calculation and answer'}
+      </button>
+      {open && (
+        <>
+          <p className="mt-3 max-w-[70ch] text-[17px] leading-[1.75]">
+            <MathText text={step.body} />
+          </p>
+          {step.equation !== undefined ? (
+            <MathBlock latex={step.equation} className="mt-3" />
+          ) : null}
+          {step.result !== undefined ? (
+            <MathBlock latex={step.result} boxed className="mt-3" />
+          ) : null}
+        </>
+      )}
+    </>
+  )
+}
 export { ExamPage }

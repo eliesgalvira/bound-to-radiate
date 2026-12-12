@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Pause, Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { MathText } from '@/components/MathText.tsx'
 import { cn } from '@/lib/utils.ts'
@@ -89,9 +90,9 @@ function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex max-w-full overflow-hidden rounded-md border border-foreground bg-card"
+      className="inline-flex max-w-full items-stretch rounded-md border border-border-strong bg-background p-0.5"
     >
-      {options.map((option, index) => {
+      {options.map((option) => {
         const active = option.value === value
         return (
           <button
@@ -102,11 +103,10 @@ function Segmented<T extends string>({
               onChange(option.value)
             }}
             className={cn(
-              'whitespace-nowrap transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'flex min-h-9 items-center justify-center gap-1.5 rounded-sm font-medium leading-tight transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               size === 'sm'
-                ? 'px-2.5 py-1.5 text-[13px]'
+                ? 'px-2 py-1.5 text-[13px] sm:px-3 sm:text-sm'
                 : 'px-3.5 py-2 text-sm',
-              index > 0 && 'border-l border-foreground',
               active
                 ? 'bg-foreground text-card'
                 : 'text-foreground hover:bg-muted',
@@ -134,7 +134,7 @@ function Chip({ children, active, onClick }: ChipProps) {
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'min-h-9 rounded-sm border px-3 py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         active
           ? 'border-foreground bg-foreground text-card'
           : 'border-border-strong text-foreground hover:border-foreground',
@@ -145,4 +145,28 @@ function Chip({ children, active, onClick }: ChipProps) {
   )
 }
 
-export { Chip, Segmented, SliderControl }
+function PlayButton({
+  playing,
+  onToggle,
+  label,
+}: {
+  readonly playing: boolean
+  readonly onToggle: () => void
+  readonly label: string
+}) {
+  const Icon = playing ? Pause : Play
+  const action = playing ? 'Pause' : 'Play'
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={action + ' ' + label}
+      title={action + ' ' + label}
+      className="flex size-[42px] shrink-0 items-center justify-center rounded-full border border-border-strong bg-card transition-colors hover:border-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <Icon aria-hidden="true" className="size-4 fill-current" />
+    </button>
+  )
+}
+
+export { Chip, PlayButton, Segmented, SliderControl }

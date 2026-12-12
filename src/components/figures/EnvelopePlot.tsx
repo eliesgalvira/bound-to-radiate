@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
+import { useAnimationPhase } from '@/lib/use-animation-phase.ts'
 import { envelopeYScale } from '@/components/figures/envelope-geometry.ts'
 import { Plot } from '@/components/figures/Plot.tsx'
 import { Sub, Sup } from '@/components/figures/svg-text.tsx'
@@ -21,8 +22,7 @@ type EnvelopePlotProps = {
   readonly solution: LineSolution
   readonly probeWl: number
   readonly onProbeChange?: (dWl: number) => void
-  /** Animation phase ωt; null hides the instantaneous wave. */
-  readonly omegaT: number | null
+  readonly playing?: boolean
   /** "V rms" or "V peak". */
   readonly unit: string
   readonly generatorLabel: string
@@ -49,7 +49,7 @@ function EnvelopePlot({
   solution,
   probeWl,
   onProbeChange,
-  omegaT,
+  playing = false,
   unit,
   generatorLabel,
   loadLabel,
@@ -57,14 +57,15 @@ function EnvelopePlot({
   // Phones get a narrower viewBox, so the labels keep room at the same size.
   const narrow = useNarrow()
   const W = narrow ? 430 : 640
-  const H = narrow ? 396 : 380
+  const H = narrow ? 420 : 386
   const PAD_L = narrow ? 46 : 48
-  const PAD_R = narrow ? 96 : 92
+  const PAD_R = narrow ? 88 : 108
   const lengthWl = Math.max(solution.circuit.lengthWl, 1e-6)
   const samples = Math.max(120, Math.ceil(lengthWl * 240))
-  const points = envelope(solution, samples)
+  const points = useMemo(() => envelope(solution, samples), [solution, samples])
+  const omegaT = useAnimationPhase(playing, 2200)
   const vMax = Math.max(...points.map((p) => Math.max(abs(p.v), abs(p.vPlus))))
-  const symmetric = omegaT !== null
+  const symmetric = playing
   const { yTicks, yOf } = envelopeYScale(vMax, symmetric, TOP, BOTTOM)
   const zeroY = yOf(0)
   const xOf = (dWl: number) =>
@@ -93,10 +94,9 @@ function EnvelopePlot({
         .map((p) => `${xOf(p.dWl).toFixed(2)},${yOf(-abs(p.v)).toFixed(2)}`)
         .join('L')}Z`
     : `${total}L${xOf(lengthWl)},${zeroY}L${xOf(0)},${zeroY}Z`
-  const wave =
-    omegaT === null
-      ? null
-      : path((i) => instantaneous(points[i]?.v ?? { re: 0, im: 0 }, omegaT))
+  const wave = !playing
+    ? null
+    : path((i) => instantaneous(points[i]?.v ?? { re: 0, im: 0 }, omegaT))
 
   const probe = pointAt(solution, probeWl)
   const probeX = xOf(probeWl)
@@ -104,7 +104,8 @@ function EnvelopePlot({
 
   // Spacing brackets: two maxima λ/2 apart, a maximum to the next minimum λ/4.
   const { maxima, minima } = extremaPositions(solution.rhoL, lengthWl)
-  const hasRipple = abs(solution.rhoL) > 0.02
+  const hasRipple =
+    solution.circuit.alphaPerWl === 0 && abs(solution.rhoL) > 0.02
   const maxA = maxima[0]
   const maxB = maxima[1]
   const minAfter = maxA === undefined ? undefined : minima.find((d) => d > maxA)
@@ -206,34 +207,36 @@ function EnvelopePlot({
       ))}
       <text
         x={4}
-        y={TOP - 14}
+        y={TOP - 24}
         textAnchor="start"
         className="plot-text-xs fill-muted-foreground"
       >
         {unit}
       </text>
-      {quarterTicks.map((d) => (
-        <g key={d}>
-          <line
-            x1={xOf(d)}
-            x2={xOf(d)}
-            y1={BOTTOM}
-            y2={BOTTOM + 5}
-            className="stroke-hardware"
-          />
-          <text
-            x={xOf(d)}
-            y={BOTTOM + 18}
-            textAnchor="middle"
-            className="plot-text-xs fill-muted-foreground"
-          >
-            {wavelengthLabel(d)}
-          </text>
-        </g>
-      ))}
+      {quarterTicks
+        .filter((_, index) => !narrow || lengthWl < 1 || index % 2 === 0)
+        .map((d) => (
+          <g key={d}>
+            <line
+              x1={xOf(d)}
+              x2={xOf(d)}
+              y1={BOTTOM}
+              y2={BOTTOM + 5}
+              className="stroke-hardware"
+            />
+            <text
+              x={xOf(d)}
+              y={BOTTOM + (narrow ? 25 : 21)}
+              textAnchor="middle"
+              className="plot-text-xs fill-muted-foreground"
+            >
+              {wavelengthLabel(d)}
+            </text>
+          </g>
+        ))}
 
       {/* The standing wave and the two travelling waves it is made of. */}
-      <path d={area} className="fill-total/[0.05]" />
+      <path d={area} className="fill-reflected/[0.08]" />
       {mirrorTotal !== null ? (
         <path
           d={mirrorTotal}
@@ -255,16 +258,16 @@ function EnvelopePlot({
         d={incident}
         fill="none"
         className="stroke-incident"
-        strokeWidth={1.6}
+        strokeWidth={2}
       />
       <path
         d={reflected}
         fill="none"
         className="stroke-reflected"
-        strokeWidth={1.6}
+        strokeWidth={2}
         strokeDasharray="6 4"
       />
-      <path d={total} fill="none" className="stroke-total" strokeWidth={2.2} />
+      <path d={total} fill="none" className="stroke-total" strokeWidth={3} />
 
       {/* Direct labels at the load end of each curve. */}
       {(() => {
@@ -285,7 +288,7 @@ function EnvelopePlot({
             cls: 'fill-incident-ink',
             text: (
               <>
-                |V<Sup>+</Sup>| incident
+                |V<Sup>+</Sup>|{narrow ? '' : ' incident'}
               </>
             ),
           },
@@ -295,7 +298,7 @@ function EnvelopePlot({
             cls: 'fill-reflected',
             text: (
               <>
-                |V<Sup>−</Sup>| reflected
+                |V<Sup>−</Sup>|{narrow ? '' : ' reflected'}
               </>
             ),
           },
@@ -310,8 +313,8 @@ function EnvelopePlot({
               ]
             : []),
         ].sort((a, b) => a.y - b.y)
-        // Keep labels at least 16 units apart (18 in unipolar mode).
-        const minGap = symmetric ? 16 : 18
+        // Leave room for the superscripts, including coincident wave amplitudes.
+        const minGap = narrow ? 32 : 22
         for (let index = 1; index < labels.length; index += 1) {
           const previous = labels[index - 1]
           const current = labels[index]
@@ -332,10 +335,10 @@ function EnvelopePlot({
       })()}
 
       {hasRipple && maxA !== undefined && maxB !== undefined
-        ? bracket(maxA, maxB, 24, 'λ/2 between maxima')
+        ? bracket(maxA, maxB, 24, narrow ? 'λ/2' : 'λ/2 between peaks')
         : null}
       {hasRipple && maxA !== undefined && minAfter !== undefined
-        ? bracket(maxA, minAfter, 50, 'λ/4 maximum to minimum')
+        ? bracket(maxA, minAfter, 50, narrow ? 'λ/4' : 'λ/4 to dip')
         : null}
 
       {/* The probe, which the student drags. */}
@@ -345,12 +348,12 @@ function EnvelopePlot({
         y1={TOP - 6}
         y2={LINE_Y}
         className="stroke-cursor"
-        strokeWidth={1.6}
+        strokeWidth={2}
       />
       <circle
         cx={probeX}
         cy={probeY}
-        r={6.5}
+        r={8}
         className="fill-card stroke-cursor"
         strokeWidth={2.6}
       />
@@ -358,7 +361,7 @@ function EnvelopePlot({
         x={probeX + (probeX > W / 2 ? -10 : 10)}
         y={Math.max(TOP + 4, probeY - 12)}
         textAnchor={probeX > W / 2 ? 'end' : 'start'}
-        className="plot-text-xs plot-halo fill-foreground"
+        className="plot-text plot-halo fill-total font-medium"
       >
         |V| = {sig(abs(probe.v), 3)} V
       </text>
@@ -403,22 +406,22 @@ function EnvelopePlot({
       />
       <text
         x={xOf(lengthWl) - 26}
-        y={LINE_Y + 32}
+        y={LINE_Y + (narrow ? 38 : 32)}
         className="plot-text-xs fill-muted-foreground"
       >
         {generatorLabel}
       </text>
       <text
         x={xOf(0) + 14}
-        y={LINE_Y + 32}
+        y={LINE_Y + (narrow ? 38 : 32)}
         textAnchor="end"
         className="plot-text-xs fill-muted-foreground"
       >
         {loadLabel}
       </text>
       <text
-        x={probeX}
-        y={LINE_Y - 18}
+        x={Math.max(72, probeX)}
+        y={LINE_Y - 15}
         textAnchor="middle"
         className="plot-text-xs plot-halo fill-cursor"
       >
@@ -426,7 +429,7 @@ function EnvelopePlot({
       </text>
       <text
         x={(xOf(lengthWl) + xOf(0)) / 2}
-        y={LINE_Y + (narrow ? 50 : 32)}
+        y={LINE_Y + (narrow ? 68 : 32)}
         textAnchor="middle"
         className="plot-text-xs fill-muted-foreground"
       >
