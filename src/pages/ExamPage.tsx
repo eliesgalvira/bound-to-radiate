@@ -132,7 +132,11 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
               onChange={(event) => setStepIndex(Number(event.target.value))}
             >
               {problem.steps.map((item, index) => (
-                <option key={item.title} value={index}>
+                <option
+                  key={item.title}
+                  value={index}
+                  className="bg-card text-foreground"
+                >
                   {item.title}
                 </option>
               ))}

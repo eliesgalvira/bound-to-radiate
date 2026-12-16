@@ -137,7 +137,7 @@ function DrillPartCard({ drillId, part, active, onActivate, figure }: Props) {
                       setInput(event.target.value)
                       setUnreadable(false)
                     }}
-                    className="w-40 rounded-md border border-border-strong bg-background px-3 py-1.5 font-mono text-[15px] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="w-40 rounded-md border border-border-strong bg-background px-3 py-1.5 font-mono text-[15px] text-foreground tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   />
                   {part.check.unit.length > 0 ? (
                     <span className="pb-1.5 font-mono text-[14px] text-muted-foreground">

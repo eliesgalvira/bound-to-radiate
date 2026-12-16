@@ -210,7 +210,7 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
               </span>
               <span
                 aria-hidden="true"
-                className="relative ml-auto h-1.5 w-14 shrink-0 rounded-full bg-muted sm:w-24"
+                className="relative ml-auto h-1.5 w-14 shrink-0 rounded-full bg-border sm:w-24"
               >
                 <span
                   className={cn(

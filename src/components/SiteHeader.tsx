@@ -1,9 +1,17 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { Moon, Sun } from 'lucide-react'
 import { LogoMark } from '@/components/Logo.tsx'
 import { navLinks } from '@/lib/routes.ts'
+import { applyTheme, readTheme, type Theme } from '@/lib/theme.ts'
 import { cn } from '@/lib/utils.ts'
 
 function SiteHeader() {
+  const [theme, setTheme] = useState<Theme>(readTheme)
+  const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark'
+  const toggleLabel =
+    nextTheme === 'light' ? 'Switch to light theme' : 'Switch to dark theme'
+
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 px-4 sm:px-6">
@@ -34,6 +42,22 @@ function SiteHeader() {
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={() => {
+            applyTheme(nextTheme)
+            setTheme(nextTheme)
+          }}
+          className="ml-1.5 flex size-9 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-card text-foreground transition-colors hover:border-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:ml-2.5"
+        >
+          {theme === 'dark' ? (
+            <Sun className="size-4" aria-hidden="true" />
+          ) : (
+            <Moon className="size-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
     </header>
   )

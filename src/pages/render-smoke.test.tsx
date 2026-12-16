@@ -6,6 +6,7 @@ import type { Locale } from '@/content/drill-types.ts'
 import { getDrills } from '@/content/drills.ts'
 import { workedProblems } from '@/content/problems.ts'
 import { DrillSessionContext } from '@/lib/drill-session.ts'
+import { SiteHeader } from '@/components/SiteHeader.tsx'
 import { ExamPage } from '@/pages/ExamPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
 import { StandingWavesPage } from '@/pages/StandingWavesPage.tsx'
@@ -45,6 +46,15 @@ describe('every page renders with its figure', () => {
     expect(html).toContain('aria-label="Antenna"')
     expect(html).toContain('href="/transients"')
     expect(html).toContain('href="/standing-waves"')
+  })
+
+  it('header renders navigation and theme toggle', () => {
+    const html = renderToString(
+      <MemoryRouter initialEntries={['/']}>
+        <SiteHeader />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('aria-label="Switch to light theme"')
   })
 
   it('standing waves: the polar plane and the envelope', () => {

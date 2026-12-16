@@ -90,6 +90,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* Warm technical paper. */
   --background: #f6f4ef;
   --foreground: #161b22;
@@ -117,6 +119,10 @@
   /* Conductors and axes: hardware, never data. Strokes only (3.4:1). */
   --hardware: #8a8478;
 
+  --grid-line: rgba(30, 64, 120, 0.032);
+  --plot-dot-alpha: 8%;
+  --plate-shadow: color-mix(in srgb, var(--hardware) 12%, transparent);
+
   --radius: 0.5rem;
 
   --font-sans:
@@ -133,6 +139,32 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Editorial charcoal. */
+  --background: #111315;
+  --foreground: #e8e6e1;
+  --card: #181b1f;
+  --muted: #22262e;
+  --muted-foreground: #9ca3af;
+  --border: #2c323b;
+  --border-strong: #434b58;
+  --ring: #60a5fa;
+
+  /* Figure roles lifted for crisp readability on charcoal. */
+  --incident: #e88450;
+  --incident-ink: #f29a68;
+  --reflected: #6ba3ef;
+  --total: #e8e6e1;
+  --cursor: #f8718c;
+  --hardware: #8b929e;
+
+  --grid-line: rgba(148, 179, 224, 0.045);
+  --plot-dot-alpha: 12%;
+  --plate-shadow: rgba(0, 0, 0, 0.45);
 }
 
 @theme inline {
@@ -193,8 +225,8 @@ body {
   min-height: 100svh;
   margin: 0;
   background:
-    linear-gradient(rgba(30, 64, 120, 0.032) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 64, 120, 0.032) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     var(--background);
   background-size: 24px 24px;
 }
@@ -207,7 +239,8 @@ summary {
 @utility plot-paper {
   background-image: radial-gradient(
     circle,
-    color-mix(in srgb, var(--reflected) 8%, transparent) 0.75px,
+    color-mix(in srgb, var(--reflected) var(--plot-dot-alpha), transparent)
+      0.75px,
     transparent 1px
   );
   background-size: 16px 16px;
@@ -216,7 +249,7 @@ summary {
 
 @utility plate {
   @apply rounded-sm border border-border-strong bg-card;
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--hardware) 12%, transparent);
+  box-shadow: 0 2px 0 var(--plate-shadow);
 }
 
 ::selection {
