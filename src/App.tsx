@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { DrillSessionProvider } from '@/components/drill/DrillSessionProvider.tsx'
 import { SiteLayout } from '@/components/SiteLayout.tsx'
 import { ExamPage } from '@/pages/ExamPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
@@ -29,15 +30,18 @@ function App() {
         Skip to content
       </a>
       <ScrollToTop />
-      <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="/transients" element={<TransientsPage />} />
-          <Route path="/standing-waves" element={<StandingWavesPage />} />
-          <Route path="/exams/:problemId" element={<ExamPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <DrillSessionProvider>
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="/transients" element={<TransientsPage />} />
+            <Route path="/standing-waves" element={<StandingWavesPage />} />
+            <Route path="/exams" element={<ExamPage />} />
+            <Route path="/exams/:problemId" element={<ExamPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </DrillSessionProvider>
     </BrowserRouter>
   )
 }

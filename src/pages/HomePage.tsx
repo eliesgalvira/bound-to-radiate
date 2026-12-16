@@ -39,6 +39,12 @@ function HomePage() {
             >
               Worked exams
             </Link>
+            <Link
+              to="/exams"
+              className="inline-flex items-center gap-2 py-2 text-sm font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Antenna drill
+            </Link>
           </div>
         </div>
       </section>

@@ -5,25 +5,36 @@ import { SliderControl } from '@/components/controls.tsx'
 import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
 import { PlaneMarks } from '@/components/figures/PlaneMarks.tsx'
 import { PolarPlane } from '@/components/figures/PolarPlane.tsx'
+import { DrillHub, DrillView } from '@/components/drill/DrillViews.tsx'
 import { MathBlock, MathText } from '@/components/MathText.tsx'
+import { getDrill } from '@/content/drills.ts'
 import {
   type ProblemStep,
   type WorkedProblem,
   workedProblems,
 } from '@/content/problems.ts'
 import { solveLine } from '@/domain/lines/sinusoidal.ts'
+import { useDrillSession } from '@/lib/drill-session.ts'
 import { fixed } from '@/lib/format.ts'
 import { cn } from '@/lib/utils.ts'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
 
 function ExamPage() {
   const { problemId } = useParams()
+  const { locale } = useDrillSession()
+  if (problemId === undefined) {
+    return <DrillHub />
+  }
   const problem = workedProblems.find((p) => p.id === problemId)
-  if (problem === undefined) {
+  if (problem !== undefined) {
+    // A new problem starts at its first step.
+    return <ProblemView key={problem.id} problem={problem} />
+  }
+  const drill = getDrill(problemId, locale)
+  if (drill === undefined) {
     return <NotFoundPage />
   }
-  // A new problem starts at its first step.
-  return <ProblemView key={problem.id} problem={problem} />
+  return <DrillView key={drill.id} drill={drill} />
 }
 
 function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
