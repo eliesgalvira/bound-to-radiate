@@ -427,7 +427,7 @@ function BounceWorkbench() {
                 {t1 - t0 > 0.6 ? (
                   <text
                     x={xOfZ(mid.z) + (forward ? 8 : -8)}
-                    y={yOfT(mid.t) + (forward ? 12 : 12)}
+                    y={yOfT(mid.t) + 12}
                     textAnchor={forward ? 'start' : 'end'}
                     className={`plot-text-xs plot-halo ${forward ? 'fill-incident-ink' : 'fill-reflected'}`}
                   >

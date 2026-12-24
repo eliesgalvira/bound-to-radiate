@@ -70,7 +70,7 @@ function PolarPlane({
 
   const handlePointer = (x: number, y: number, phase: 'start' | 'move') => {
     const point = complex((x - CX) / R, -(y - CY) / R)
-    const angle = arg(complex(point.re - 0, point.im))
+    const angle = arg(point)
     if (phase === 'start') {
       const toLoad = abs(complex(point.re - rhoL.re, point.im - rhoL.im))
       const toProbe = abs(

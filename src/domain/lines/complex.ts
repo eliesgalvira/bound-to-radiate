@@ -5,7 +5,6 @@ export const complex = (re: number, im = 0): Complex => ({ re, im })
 
 export const ZERO = complex(0)
 export const ONE = complex(1)
-export const J = complex(0, 1)
 
 export const polar = (magnitude: number, angle: number): Complex =>
   complex(magnitude * Math.cos(angle), magnitude * Math.sin(angle))
@@ -24,8 +23,6 @@ export const mul = (a: Complex, b: Complex): Complex =>
 
 export const scale = (a: Complex, k: number): Complex =>
   complex(a.re * k, a.im * k)
-
-export const conj = (a: Complex): Complex => complex(a.re, -a.im)
 
 export const abs = (a: Complex): number => Math.hypot(a.re, a.im)
 
@@ -56,13 +53,3 @@ export const exp = (a: Complex): Complex => polar(Math.exp(a.re), a.im)
 
 export const isFiniteComplex = (a: Complex): boolean =>
   Number.isFinite(a.re) && Number.isFinite(a.im)
-
-/** Wraps an angle in degrees to (−180, 180]. */
-export const wrapDeg = (deg: number): number => {
-  const wrapped = ((((deg + 180) % 360) + 360) % 360) - 180
-  return wrapped === -180 ? 180 : wrapped
-}
-
-/** Wraps an angle in radians to (−π, π]. */
-export const wrapRad = (rad: number): number =>
-  (wrapDeg((rad * 180) / Math.PI) * Math.PI) / 180

@@ -75,6 +75,3 @@ export function si(value: number, unit: string, significant = 4): string {
   ]
   return `${sig(value / factor, significant)} ${prefix}${unit}`
 }
-
-export const ohms = (value: number, decimals = 2): string =>
-  `${fixed(value, decimals)} Ω`

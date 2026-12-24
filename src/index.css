@@ -177,9 +177,6 @@
 @utility plot-text-sm {
   font-size: calc(12px * var(--plot-px, 1));
 }
-@utility plot-text {
-  font-size: calc(13px * var(--plot-px, 1));
-}
 
 * {
   border-color: var(--border);
