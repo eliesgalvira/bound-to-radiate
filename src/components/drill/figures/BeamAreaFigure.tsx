@@ -43,6 +43,9 @@ function BeamAreaFigure({ visual, preset, focus }: Props) {
   const scale = side / sideDeg
   const pw = a * scale
   const ph = b * scale
+  // A wide beam leaves no room beside the patch, so its label goes on top.
+  const labelWidth = (visual.labelB.length + 7) * 8 * (narrow ? 1.15 : 1)
+  const roomBeside = x0 + pw + 6 + labelWidth < viewW - 4
   const dim = (key: string) => (focus === undefined || focus === key ? 1 : 0.4)
   const cols = Math.ceil(side / pw)
   const rows = Math.ceil(side / ph)
@@ -176,9 +179,13 @@ function BeamAreaFigure({ visual, preset, focus }: Props) {
             {visual.labelA} {num(a, 1, locale)}°
           </text>
           <text
-            x={x0 + pw + 6}
-            y={y0 + side - ph / 2 + 4}
-            textAnchor="start"
+            {...(roomBeside
+              ? {
+                  x: x0 + pw + 6,
+                  y: y0 + side - ph / 2 + 4,
+                  textAnchor: 'start',
+                }
+              : { x: x0, y: y0 + side - ph - 6, textAnchor: 'start' })}
             className="plot-halo plot-text-xs font-mono"
             fill="var(--incident-ink)"
           >

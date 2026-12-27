@@ -227,8 +227,8 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {snLoss !== null ? (
             <Readout
               label={t(
-                'S/N after the last stage against after the first amplifier',
-                "S/N després de l'última etapa respecte de després del primer amplificador",
+                'S/N lost between the first amplifier and the output',
+                'S/N perduda entre el primer amplificador i la sortida',
               )}
               value={num(snLoss, 4, locale)}
               detail={dbIn(toDb(snLoss), 3, locale)}

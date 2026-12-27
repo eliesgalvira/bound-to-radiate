@@ -4,14 +4,14 @@ export type Unit = {
   /** One sentence on what the unit makes visible. */
   readonly tagline: string
   readonly tema: string
-  /** Where the topic is examined, with its share of points when known. */
+  /** Average share of the points of a final. */
   readonly weight: string
-  readonly path: string | null
+  readonly path: string
 }
 
 /**
- * The course in syllabus order. Shares of midterm points are averages over
- * the four midterms from November 2024 to April 2026.
+ * The course in syllabus order. Shares are averages over the eight finals
+ * from June 2023 to June 2026.
  */
 export const units: ReadonlyArray<Unit> = [
   {
@@ -19,8 +19,8 @@ export const units: ReadonlyArray<Unit> = [
     title: 'Phasors, power and decibels',
     tagline: 'Read a time delay as a phase angle and express power in dBm.',
     tema: 'Tema 1',
-    weight: '19 % of midterm points',
-    path: null,
+    weight: '14 % of final points',
+    path: '/phasors',
   },
   {
     number: '02',
@@ -28,7 +28,7 @@ export const units: ReadonlyArray<Unit> = [
     tagline:
       'How soon can the generator tell what sits at the far end of the line?',
     tema: 'Tema 2A and 2B',
-    weight: '27 % of midterm points',
+    weight: '18 % of final points',
     path: '/transients',
   },
   {
@@ -36,7 +36,7 @@ export const units: ReadonlyArray<Unit> = [
     title: 'Standing waves and the polar $\\rho$-plane',
     tagline: 'How can two moving waves leave a voltage minimum standing still?',
     tema: 'Tema 2C',
-    weight: '54 % of midterm points',
+    weight: '21 % of final points',
     path: '/standing-waves',
   },
   {
@@ -45,8 +45,8 @@ export const units: ReadonlyArray<Unit> = [
     tagline:
       'Cancel the reflection with a quarter-wave section, a stub or one reactance.',
     tema: 'Tema 3',
-    weight: 'Final exam and lab 4',
-    path: null,
+    weight: '12 % of final points',
+    path: '/matching',
   },
   {
     number: '05',
@@ -54,8 +54,8 @@ export const units: ReadonlyArray<Unit> = [
     tagline:
       'Below the cutoff frequency waves die out. Above it, the $\\mathrm{TE}_{10}$ mode zigzags down the guide.',
     tema: 'Tema 4',
-    weight: 'Final exam and lab 4',
-    path: null,
+    weight: '14 % of final points',
+    path: '/waveguides',
   },
   {
     number: '06',
@@ -63,16 +63,22 @@ export const units: ReadonlyArray<Unit> = [
     tagline:
       'Trace a signal from a transmitting antenna to a receiver through sky noise.',
     tema: 'Tema 5',
-    weight: 'Final exam and lab 5',
-    path: null,
+    weight: '20 % of final points',
+    path: '/antennas',
   },
 ]
 
-export const navLinks: ReadonlyArray<{
+export type NavItem = {
   readonly to: string
   readonly label: string
-}> = [
+}
+
+/** Every unit by its short name, for screens with room for all of them. */
+export const unitLinks: ReadonlyArray<NavItem> = [
+  { to: '/phasors', label: 'Phasors' },
   { to: '/transients', label: 'Bounces' },
   { to: '/standing-waves', label: 'Standing waves' },
-  { to: '/exams/june-2026-p3', label: 'Exams' },
+  { to: '/matching', label: 'Matching' },
+  { to: '/waveguides', label: 'Waveguides' },
+  { to: '/antennas', label: 'Antennas' },
 ]

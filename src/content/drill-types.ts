@@ -1,12 +1,15 @@
 import type { LinkSpec } from '@/domain/antennas/link.ts'
 import type { NoiseStageSpec } from '@/domain/antennas/noise.ts'
 import type { CutShape } from '@/domain/antennas/patterns.ts'
+import type { Amplitude } from '@/domain/lines/sinusoidal.ts'
+import type { MatchNetwork } from '@/domain/matching/networks.ts'
 
 /**
- * Exam-drill schema for the antenna block. Content lives in `drills.ts` (one
- * builder per drill, `(locale) => Drill`); the page renders it and owns the
- * session score. Every number in a `check`, `equation` or `result` comes
- * from `src/domain/antennas/`.
+ * Exam-drill schema. Content lives in `drills.ts` (antennas) and in
+ * `drills-circuits.ts`, `drills-matching.ts`, `drills-guides.ts` and
+ * `drills-receiver.ts`, one builder per drill, `(locale) => Drill`; the page
+ * renders it and owns the session score. Every number in a `check`,
+ * `equation` or `result` comes from `src/domain/`.
  *
  * Strings are already localized by the builder. Prose strings go through
  * `MathText` (inline `$...$`), `equation` and `result` through `MathBlock`
@@ -15,8 +18,11 @@ import type { CutShape } from '@/domain/antennas/patterns.ts'
 
 export type Locale = 'en' | 'ca'
 
-/** The study path runs in this order, from the pattern to the noise. */
+/** The study path runs in syllabus order, from the circuits to the noise. */
 export type DrillTopic =
+  | 'circuits'
+  | 'matching'
+  | 'guides'
   | 'pattern'
   | 'directivity'
   | 'polarization'
@@ -31,8 +37,8 @@ export type DrillTopic =
  *   in its solutions. `detail` gives the problem number and the page.
  * - `practice`: the preliminary study of a lab session. It has no printed
  *   answers, so the results are the engine's.
- * - `exam-style`: written for this app in the style of the exams. `pages`
- *   are the pages of the collection it is based on.
+ * - `exam-style`: written for this app, with its own data. `detail` says how
+ *   often the finals ask that kind of question.
  */
 export type DrillSource =
   | {
@@ -52,8 +58,6 @@ export type DrillSource =
     }
   | {
       readonly kind: 'exam-style'
-      /** Page range of the collection, for example `30-36`. */
-      readonly pages: string
       readonly detail: string
     }
 
@@ -107,6 +111,8 @@ export interface DrillPart {
   readonly preset?: Readonly<Record<string, number>>
   /** Which element of the figure to highlight (per figure, see below). */
   readonly focus?: string
+  /** Id of an earlier part whose answer this question would give away. */
+  readonly after?: string
 }
 
 /** One plane through the maximum of a pattern, for `pattern-cut`. */
@@ -170,6 +176,24 @@ export interface PatternCut {
  *   `antennaTemperatureK`, `gainDb` (gain of the first amplifier),
  *   `lossDb` (loss of the first line). Computed by `noiseChain` in noise.ts.
  *   focus: `sky` (the $T_a$ segment) | a stage `id` | `total` | `output`.
+ * - `phasor-circuit`: $V_g$, $V_L$ and the drop in $R_g$ as arrows, next to
+ *   the two scope traces. Sliders: `vMagnitude`, `delayNs`.
+ *   focus: `delay` | `phasors` | `load` | `power`.
+ * - `level-chain`: the level after each cable and amplifier, in dBm.
+ *   Sliders: `metres` (first cable), `gainDb` (first amplifier).
+ *   focus: `input` | a stage `id`, whose level is hidden in the drill.
+ * - `matching`: the network as a circuit and as a path on the ρ-plane.
+ *   Presets: `solution` (0 or 1), `stage`, how many steps are drawn, and
+ *   `network: -1` to leave the network for the student to pick.
+ *   focus: `load` | `first` | `second` | `centre`.
+ * - `waveguide`: frequency against β for each mode, and the TE10 field.
+ *   Presets: `frequencyGhz`, `aMm`.
+ *   focus: `cutoffs` | `wavelength` | `velocity` | `impedance`.
+ * - `slotted-line`: the field a probe reads with a metal plate and with the
+ *   load. Presets: `shiftMm`, `roe`.
+ *   focus: `spacing` | `ratio` | `shift` | `power`.
+ *
+ * In a drill these last five keep their numbers behind a button.
  */
 export type DrillVisual =
   | {
@@ -218,6 +242,78 @@ export type DrillVisual =
       /** Signal a lossless antenna would deliver, W, or null if not given. */
       readonly signalW: number | null
       readonly sliders: readonly ('antennaTemperatureK' | 'gainDb' | 'lossDb')[]
+    }
+  | {
+      readonly kind: 'phasor-circuit'
+      readonly title: string
+      readonly vg: number
+      readonly rg: number
+      readonly frequencyHz: number
+      readonly amplitude: Amplitude
+      /** What the scope shows on the load when the figure opens. */
+      readonly vMagnitude: number
+      readonly delayNs: number
+    }
+  | {
+      readonly kind: 'level-chain'
+      readonly title: string
+      readonly inputDbm: number
+      /** For the level in dBµV. */
+      readonly z0: number
+      readonly stages: readonly LevelStage[]
+    }
+  | {
+      readonly kind: 'matching'
+      readonly title: string
+      readonly z0: number
+      readonly rl: number
+      readonly xl: number
+      readonly network: MatchNetwork
+      /** The networks the reader can switch to. */
+      readonly networks: readonly MatchNetwork[]
+      /** For the value of the coil or capacitor, or null to leave it out. */
+      readonly frequencyHz: number | null
+      /** Adds the slider that moves the frequency off the design. */
+      readonly detune: boolean
+    }
+  | {
+      readonly kind: 'waveguide'
+      readonly title: string
+      readonly aMm: number
+      readonly bMm: number
+      readonly epsilonR: number
+      readonly frequencyGhz: number
+      readonly fMaxGhz: number
+      /** For the field it produces, or null to leave it out. */
+      readonly powerW: number | null
+      readonly showWallLoss: boolean
+    }
+  | {
+      readonly kind: 'slotted-line'
+      readonly title: string
+      readonly aMm: number
+      readonly bMm: number
+      readonly epsilonR: number
+      readonly frequencyGhz: number
+      readonly shiftMm: number
+      readonly roe: number
+      /** Largest rms field on the guide, V/m, or null if not given. */
+      readonly eMax: number | null
+    }
+
+export type LevelStage =
+  | {
+      readonly id: string
+      readonly label: string
+      readonly kind: 'amplifier'
+      readonly gainDb: number
+    }
+  | {
+      readonly id: string
+      readonly label: string
+      readonly kind: 'cable'
+      readonly dbPerMetre: number
+      readonly metres: number
     }
 
 export interface Drill {

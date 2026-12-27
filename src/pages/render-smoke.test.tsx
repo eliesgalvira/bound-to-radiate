@@ -7,10 +7,16 @@ import { getDrills } from '@/content/drills.ts'
 import { workedProblems } from '@/content/problems.ts'
 import { DrillSessionContext } from '@/lib/drill-session.ts'
 import { SiteHeader } from '@/components/SiteHeader.tsx'
+import { AntennasPage } from '@/pages/AntennasPage.tsx'
 import { ExamPage } from '@/pages/ExamPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
+import { MatchingPage } from '@/pages/MatchingPage.tsx'
+import { PhasorsPage } from '@/pages/PhasorsPage.tsx'
 import { StandingWavesPage } from '@/pages/StandingWavesPage.tsx'
 import { TransientsPage } from '@/pages/TransientsPage.tsx'
+import { WaveguidesPage } from '@/pages/WaveguidesPage.tsx'
+import { asked } from '@/content/finals.ts'
+import { units } from '@/lib/routes.ts'
 
 function render(path: string, locale: Locale = 'ca') {
   return renderToString(
@@ -24,11 +30,16 @@ function render(path: string, locale: Locale = 'ca') {
         record: () => undefined,
         forget: () => undefined,
         reset: () => undefined,
+        resets: 0,
       }}
     >
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/phasors" element={<PhasorsPage />} />
+          <Route path="/matching" element={<MatchingPage />} />
+          <Route path="/waveguides" element={<WaveguidesPage />} />
+          <Route path="/antennas" element={<AntennasPage />} />
           <Route path="/transients" element={<TransientsPage />} />
           <Route path="/standing-waves" element={<StandingWavesPage />} />
           <Route path="/exams" element={<ExamPage />} />
@@ -78,6 +89,45 @@ describe('every page renders with its figure', () => {
   )
 })
 
+describe('the unit pages', () => {
+  it.each(units.map((unit) => [unit.path, unit] as const))(
+    '%s renders in English whatever the drill language is',
+    (path) => {
+      const html = render(path, 'ca')
+      expect(html).toContain('<h1')
+      expect(html).not.toContain('katex-error')
+      const text = visibleText(html)
+      expect(text).not.toMatch(/\$/)
+      expect(text).not.toMatch(/NaN|undefined|Infinity/)
+      expect(text).not.toMatch(/Càrrega|Freqüència|Guany/)
+    },
+  )
+
+  it.each(['/phasors', '/matching', '/waveguides', '/antennas'])(
+    '%s: every entry of its contents exists, and it links to its drills',
+    (path) => {
+      const html = render(path)
+      const anchors = [...html.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1])
+      expect(anchors.length).toBeGreaterThan(4)
+      for (const id of anchors) {
+        expect(html).toContain(`id="${id ?? ''}"`)
+      }
+      expect(html).toContain('href="/exams/')
+      expect(visibleText(html)).not.toMatch(BANNED)
+    },
+  )
+
+  it('sends every row of the finals table to a section that exists', () => {
+    for (const row of asked) {
+      const [path, hash] = row.to.split('#')
+      const html = render(path ?? '/')
+      if (hash !== undefined) {
+        expect(html, row.to).toContain(`id="${hash}"`)
+      }
+    }
+  })
+})
+
 describe('worked problems stay on their line', () => {
   it.each(workedProblems.map((p) => [p.id, p] as const))(
     '%s: every probe sits between the load and the input',
@@ -109,8 +159,8 @@ const BANNED = /[\u2014\u2013\u2018\u2019\u201c\u201d]|NaN|undefined|Infinity/
 
 describe('antenna drill', () => {
   it.each([
-    ['ca', "Problemes d'antenes, apartat per apartat"],
-    ['en', 'Antenna problems, one part at a time'],
+    ['ca', "Problemes d'examen, apartat per apartat"],
+    ['en', 'Exam problems, one part at a time'],
   ] as const)('hub in %s lists every drill', (locale, heading) => {
     const text = visibleText(render('/exams', locale))
     expect(text).toContain(heading)

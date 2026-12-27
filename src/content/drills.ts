@@ -1,9 +1,9 @@
-import type {
-  Drill,
-  DrillCheck,
-  Locale,
-  PatternCut,
-} from '@/content/drill-types.ts'
+import { choice, kit, numeric, tex } from '@/content/drill-kit.ts'
+import type { Drill, Locale, PatternCut } from '@/content/drill-types.ts'
+import { circuitDrills } from '@/content/drills-circuits.ts'
+import { guideDrills } from '@/content/drills-guides.ts'
+import { matchingDrills } from '@/content/drills-matching.ts'
+import { receiverDrills } from '@/content/drills-receiver.ts'
 import { fromDb, toDb, wattsToDbm } from '@/domain/antennas/decibels.ts'
 import {
   distanceForField,
@@ -55,55 +55,12 @@ import {
 } from '@/domain/antennas/polarization.ts'
 
 /**
- * The drills of the antenna block, as a study path from the pattern to the
- * noise. Statements are quoted as printed (Catalan or Spanish) and
+ * The antenna drills, as a study path from the pattern to the noise, and the
+ * list of every drill on the site. Statements here are quoted as printed (Catalan or Spanish) and
  * translated for `en`; every other string exists in both languages. No
  * result is typed by hand: each number below is computed by
  * `src/domain/antennas/` from the data of the statement.
  */
-
-const tex = String.raw
-
-type Translate = (en: string, ca: string) => string
-
-interface Kit {
-  readonly t: Translate
-  /** A number for TeX: fixed decimals, decimal comma in Catalan. */
-  readonly n: (value: number, decimals: number) => string
-}
-
-function kit(locale: Locale): Kit {
-  return {
-    t: (en, ca) => (locale === 'en' ? en : ca),
-    n: (value, decimals) => {
-      const text = value.toFixed(decimals)
-      const clean = Number(text) === 0 ? (0).toFixed(decimals) : text
-      return locale === 'ca' ? clean.replace('.', '{,}') : clean
-    },
-  }
-}
-
-const numeric = (
-  answer: number,
-  tolerance: number,
-  unit: string,
-): DrillCheck => ({ kind: 'numeric', answer, tolerance, unit })
-
-/**
- * A choice check. The first option is the right one; `position` is where
- * it is shown, so the right answer does not always sit on the same button.
- */
-function choice(
-  options: readonly [string, ...string[]],
-  position: number,
-): DrillCheck {
-  const [right, ...wrong] = options
-  return {
-    kind: 'choice',
-    options: [...wrong.slice(0, position), right, ...wrong.slice(position)],
-    correct: position,
-  }
-}
 
 const RAD = Math.PI / 180
 
@@ -2291,6 +2248,9 @@ function collectionP16P17(locale: Locale): Drill {
 /* -------------------------------------------------------------------------- */
 
 const builders: readonly ((locale: Locale) => Drill)[] = [
+  ...circuitDrills,
+  ...matchingDrills,
+  ...guideDrills,
   cosHemisphere,
   june2026P8,
   collectionP14,
@@ -2300,6 +2260,7 @@ const builders: readonly ((locale: Locale) => Drill)[] = [
   june2017P14,
   june2026P9,
   collectionP16P17,
+  ...receiverDrills,
 ]
 
 /** The drills in study order. */

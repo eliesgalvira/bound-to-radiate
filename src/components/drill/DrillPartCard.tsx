@@ -15,6 +15,8 @@ type Props = {
   readonly part: DrillPart
   readonly active: boolean
   readonly onActivate: () => void
+  /** Label of the part to check first, when this question gives it away. */
+  readonly waitsFor?: string | undefined
   /** The figure, shown inside the card on narrow screens. */
   readonly figure?: ReactNode
 }
@@ -49,7 +51,14 @@ function StatusMark({
   )
 }
 
-function DrillPartCard({ drillId, part, active, onActivate, figure }: Props) {
+function DrillPartCard({
+  drillId,
+  part,
+  active,
+  onActivate,
+  waitsFor,
+  figure,
+}: Props) {
   const { t, locale, mode, outcomes, record, forget } = useDrillSession()
   const key = partKey(drillId, part.id)
   const outcome = outcomes[key]
@@ -58,6 +67,22 @@ function DrillPartCard({ drillId, part, active, onActivate, figure }: Props) {
   const [hintOpen, setHintOpen] = useState(false)
   const inputId = useId()
   const panelId = useId()
+
+  if (waitsFor !== undefined) {
+    return (
+      <li className="flex items-start gap-3 rounded-lg border border-dashed border-border-strong px-4 py-3.5 sm:px-5">
+        <span className="mt-0.5 font-mono text-[13px] font-semibold text-muted-foreground">
+          {part.label}
+        </span>
+        <span className="text-[15px] leading-7 text-muted-foreground">
+          {t(
+            `Opens after part ${waitsFor}, because it gives that answer away.`,
+            `S'obre després de l'apartat ${waitsFor}, perquè en revela la resposta.`,
+          )}
+        </span>
+      </li>
+    )
+  }
 
   const commit = () => {
     const verdict = grade(part.check, input, locale)

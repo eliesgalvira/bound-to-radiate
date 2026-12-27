@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SliderControl } from '@/components/controls.tsx'
+import { CoveredReadouts } from '@/components/figures/CoveredReadouts.tsx'
 import { FigureShell, Readout } from '@/components/figures/FigureShell.tsx'
 import { Plot } from '@/components/figures/Plot.tsx'
 import type { DrillVisual } from '@/content/drill-types.ts'
@@ -15,9 +16,11 @@ type Props = {
   readonly visual: Visual
   readonly preset?: Readonly<Record<string, number>>
   readonly focus?: string
+  readonly covered?: boolean
 }
 
-function LinkLadderFigure({ visual, preset, focus }: Props) {
+function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
+  const [open, setOpen] = useState(!covered)
   const { t, locale } = useDrillSession()
   const narrowScreen = useNarrow()
   const base = visual.link
@@ -91,6 +94,14 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
     return Number.isFinite(level) ? clamp((level - lo) / (hi - lo), 0, 1) : 0
   }
   const dim = (id: string) => (focus === undefined || focus === id ? 1 : 0.45)
+  // One power reference all the way, so the printed steps add up.
+  const level = (step: (typeof steps)[number], decimals: number) =>
+    dbIn(
+      step.levelDb + 30,
+      decimals,
+      locale,
+      step.unit === 'dBW' ? 'dBm' : 'dBm/m²',
+    )
   const natural = (id: LinkStepId, value: number) =>
     id === 'density' ? siIn(value, 'W/m²', locale) : siIn(value, 'W', locale)
 
@@ -98,7 +109,12 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
     <FigureShell
       title={visual.title}
       readouts={
-        <>
+        <CoveredReadouts
+          covered={covered}
+          onOpen={() => {
+            setOpen(true)
+          }}
+        >
           <Readout
             label={t(
               'Power density at the receiver',
@@ -106,10 +122,10 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
             )}
             value={siIn(ladder.densityWm2, 'W/m²', locale)}
             detail={dbIn(
-              10 * Math.log10(ladder.densityWm2),
+              10 * Math.log10(ladder.densityWm2) + 30,
               2,
               locale,
-              'dBW/m²',
+              'dBm/m²',
             )}
           />
           <Readout
@@ -129,7 +145,7 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
               )}
             />
           ) : null}
-        </>
+        </CoveredReadouts>
       }
       controls={
         visual.sliders.length > 0 ? (
@@ -194,13 +210,6 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
             <li
               key={step.id}
               className="flex items-center justify-between gap-3 py-2"
-              style={{
-                opacity: dim(
-                  step.id === 'density' && focus === 'field'
-                    ? 'field'
-                    : step.id,
-                ),
-              }}
             >
               <span className="text-[14px]">
                 <span className="font-mono text-[12px] text-muted-foreground">
@@ -210,6 +219,13 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
               </span>
               <span
                 aria-hidden="true"
+                style={{
+                  opacity: dim(
+                    step.id === 'density' && focus === 'field'
+                      ? 'field'
+                      : step.id,
+                  ),
+                }}
                 className="relative ml-auto h-1.5 w-14 shrink-0 rounded-full bg-border sm:w-24"
               >
                 <span
@@ -222,18 +238,18 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
                   }}
                 />
               </span>
-              <span className="text-right font-mono text-[13px] tabular-nums">
-                {natural(step.id, step.value)}
-                <br />
-                <span className="text-muted-foreground">
-                  {step.unit === 'dBW'
-                    ? dbIn(step.levelDb + 30, 2, locale, 'dBm')
-                    : dbIn(step.levelDb, 2, locale, 'dBW/m²')}
-                  {step.changeDb !== null
-                    ? ` (${step.changeDb >= 0 ? '+' : ''}${dbIn(step.changeDb, 2, locale)})`
-                    : ''}
+              {open ? (
+                <span className="text-right font-mono text-[13px] tabular-nums">
+                  {natural(step.id, step.value)}
+                  <br />
+                  <span className="text-muted-foreground">
+                    {level(step, 2)}
+                    {step.changeDb !== null
+                      ? ` (${step.changeDb >= 0 ? '+' : ''}${dbIn(step.changeDb, 2, locale)})`
+                      : ''}
+                  </span>
                 </span>
-              </span>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -249,42 +265,43 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
             const highlight =
               focus === step.id || (focus === 'field' && step.id === 'density')
             return (
-              <g
-                key={step.id}
-                opacity={dim(highlight ? (focus ?? step.id) : step.id)}
-              >
-                {prev !== undefined && sameGroup ? (
-                  <line
-                    x1={px + colW * 0.32}
-                    y1={yOf(i - 1, prev.levelDb)}
-                    x2={x - colW * 0.32}
-                    y2={y}
-                    stroke="var(--hardware)"
-                    strokeWidth={1.2}
-                  />
-                ) : null}
-                {prev !== undefined && !sameGroup ? (
-                  <g>
+              <g key={step.id}>
+                <g opacity={dim(highlight ? (focus ?? step.id) : step.id)}>
+                  {prev !== undefined && sameGroup ? (
                     <line
-                      x1={x - colW / 2}
-                      x2={x - colW / 2}
-                      y1={top}
-                      y2={bottom}
-                      stroke="var(--border-strong)"
-                      strokeDasharray="2 4"
+                      x1={px + colW * 0.32}
+                      y1={yOf(i - 1, prev.levelDb)}
+                      x2={x - colW * 0.32}
+                      y2={y}
+                      stroke="var(--hardware)"
+                      strokeWidth={1.2}
                     />
-                  </g>
-                ) : null}
-                <line
-                  x1={x - colW * 0.32}
-                  x2={x + colW * 0.32}
-                  y1={y}
-                  y2={y}
-                  stroke={
-                    step.unit === 'dBW' ? 'var(--incident)' : 'var(--reflected)'
-                  }
-                  strokeWidth={highlight ? 5 : 3.5}
-                />
+                  ) : null}
+                  {prev !== undefined && !sameGroup ? (
+                    <g>
+                      <line
+                        x1={x - colW / 2}
+                        x2={x - colW / 2}
+                        y1={top}
+                        y2={bottom}
+                        stroke="var(--border-strong)"
+                        strokeDasharray="2 4"
+                      />
+                    </g>
+                  ) : null}
+                  <line
+                    x1={x - colW * 0.32}
+                    x2={x + colW * 0.32}
+                    y1={y}
+                    y2={y}
+                    stroke={
+                      step.unit === 'dBW'
+                        ? 'var(--incident)'
+                        : 'var(--reflected)'
+                    }
+                    strokeWidth={highlight ? 5 : 3.5}
+                  />
+                </g>
                 {step.changeDb !== null ? (
                   <text
                     x={x}
@@ -295,8 +312,9 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
                   >
                     <tspan x={x}>{names[step.id][1]}</tspan>
                     <tspan x={x} dy="1.2em">
-                      {step.changeDb >= 0 ? '+' : ''}
-                      {dbIn(step.changeDb, 2, locale)}
+                      {open
+                        ? `${step.changeDb >= 0 ? '+' : ''}${dbIn(step.changeDb, 2, locale)}`
+                        : ''}
                     </tspan>
                   </text>
                 ) : null}
@@ -314,20 +332,18 @@ function LinkLadderFigure({ visual, preset, focus }: Props) {
           }}
         >
           {steps.map((step) => (
-            <div
-              key={step.id}
-              className="px-1 text-center"
-              style={{ opacity: dim(step.id) }}
-            >
+            <div key={step.id} className="px-1 text-center">
               <p className="text-[12.5px] leading-4">{names[step.id][0]}</p>
-              <p className="mt-1 font-mono text-[11.5px] tabular-nums text-muted-foreground">
-                {natural(step.id, step.value)}
-              </p>
-              <p className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
-                {step.unit === 'dBW'
-                  ? dbIn(step.levelDb + 30, 1, locale, 'dBm')
-                  : dbIn(step.levelDb, 1, locale, 'dBW/m²')}
-              </p>
+              {open ? (
+                <>
+                  <p className="mt-1 font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                    {natural(step.id, step.value)}
+                  </p>
+                  <p className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                    {level(step, 2)}
+                  </p>
+                </>
+              ) : null}
             </div>
           ))}
         </div>

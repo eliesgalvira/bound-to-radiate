@@ -4,6 +4,11 @@ import { LinkLadderFigure } from '@/components/drill/figures/LinkLadderFigure.ts
 import { NoiseChainFigure } from '@/components/drill/figures/NoiseChainFigure.tsx'
 import { PatternCutFigure } from '@/components/drill/figures/PatternCutFigure.tsx'
 import { PolarizationFigure } from '@/components/drill/figures/PolarizationFigure.tsx'
+import { LevelChainFigure } from '@/components/figures/LevelChainFigure.tsx'
+import { MatchingFigure } from '@/components/figures/MatchingFigure.tsx'
+import { PhasorFigure } from '@/components/figures/PhasorFigure.tsx'
+import { SlottedLineFigure } from '@/components/figures/SlottedLineFigure.tsx'
+import { WaveguideFigure } from '@/components/figures/WaveguideFigure.tsx'
 
 type Props = {
   readonly visual: DrillVisual
@@ -25,9 +30,19 @@ function DrillFigure({ visual, preset, focus }: Props) {
     case 'polarization':
       return <PolarizationFigure visual={visual} {...shared} />
     case 'link-ladder':
-      return <LinkLadderFigure visual={visual} {...shared} />
+      return <LinkLadderFigure visual={visual} covered {...shared} />
     case 'noise-chain':
       return <NoiseChainFigure visual={visual} {...shared} />
+    case 'phasor-circuit':
+      return <PhasorFigure visual={visual} covered {...shared} />
+    case 'level-chain':
+      return <LevelChainFigure visual={visual} covered {...shared} />
+    case 'matching':
+      return <MatchingFigure visual={visual} covered {...shared} />
+    case 'waveguide':
+      return <WaveguideFigure visual={visual} covered {...shared} />
+    case 'slotted-line':
+      return <SlottedLineFigure visual={visual} covered {...shared} />
   }
 }
 

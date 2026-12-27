@@ -4,7 +4,6 @@ import { HeroFigure } from '@/components/figures/HeroFigure.tsx'
 import { Logo } from '@/components/Logo.tsx'
 import { MathText } from '@/components/MathText.tsx'
 import { units } from '@/lib/routes.ts'
-import { cn } from '@/lib/utils.ts'
 
 function HomePage() {
   return (
@@ -43,30 +42,34 @@ function HomePage() {
               to="/exams"
               className="inline-flex items-center gap-2 py-2 text-sm font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Antenna drill
+              Practice
             </Link>
           </div>
         </div>
       </section>
-      <section className="mt-14 sm:mt-20" aria-labelledby="units-heading">
+      <section
+        id="units"
+        className="mt-14 scroll-mt-20 sm:mt-20"
+        aria-labelledby="units-heading"
+      >
         <h2
           id="units-heading"
           className="font-serif text-[32px] font-semibold tracking-tight sm:text-[38px]"
         >
           Unit index
         </h2>
+        <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
+          Shares are averages over the eight finals from June 2023 to June 2026,
+          with every problem worth the same.
+        </p>
         <ol className="mt-3 border-t border-foreground">
-          {units.map((unit) => {
-            const body = (
-              <>
-                <span
-                  className={cn(
-                    'font-mono text-base tabular-nums',
-                    unit.path === null
-                      ? 'text-muted-foreground'
-                      : 'text-incident-ink',
-                  )}
-                >
+          {units.map((unit) => (
+            <li key={unit.number} className="border-b border-border">
+              <Link
+                to={unit.path}
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 bg-card/65 px-2 py-5 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:grid-cols-[4rem_minmax(0,1fr)_12rem_8rem] md:px-4"
+              >
+                <span className="font-mono text-base tabular-nums text-incident-ink">
                   {unit.number}
                 </span>
                 <span className="min-w-0">
@@ -81,45 +84,13 @@ function HomePage() {
                   {unit.tema}
                   <br className="max-md:hidden" /> {unit.weight}
                 </span>
-                <span
-                  className={cn(
-                    'text-[13px] max-md:col-start-2 md:text-right',
-                    unit.path !== null
-                      ? 'text-foreground'
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  {unit.path !== null ? (
-                    <span className="inline-flex items-center gap-1">
-                      Open unit{' '}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  ) : (
-                    'Planned'
-                  )}
+                <span className="inline-flex items-center gap-1 text-[13px] max-md:col-start-2 md:justify-self-end">
+                  Open unit{' '}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-              </>
-            )
-            const row =
-              'grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-2 py-5 md:px-4 md:grid-cols-[4rem_minmax(0,1fr)_12rem_8rem]'
-            return (
-              <li key={unit.number} className="border-b border-border">
-                {unit.path !== null ? (
-                  <Link
-                    to={unit.path}
-                    className={cn(
-                      row,
-                      'bg-card/65 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                    )}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div className={cn(row, 'text-muted-foreground')}>{body}</div>
-                )}
-              </li>
-            )
-          })}
+              </Link>
+            </li>
+          ))}
         </ol>
       </section>
     </div>

@@ -50,7 +50,10 @@ function proseOf(drill: Drill): ReadonlyArray<readonly [string, string]> {
   if (drill.visual.kind === 'beam-area') {
     out.push(['labelA', drill.visual.labelA], ['labelB', drill.visual.labelB])
   }
-  if (drill.visual.kind === 'noise-chain') {
+  if (
+    drill.visual.kind === 'noise-chain' ||
+    drill.visual.kind === 'level-chain'
+  ) {
     for (const stage of drill.visual.stages) {
       out.push([`stage ${stage.id}`, stage.label])
     }
@@ -93,6 +96,11 @@ const FOCUS: Record<DrillVisual['kind'], readonly string[]> = {
     'field',
   ],
   'noise-chain': ['sky', 'total', 'output'],
+  'phasor-circuit': ['delay', 'phasors', 'load', 'power'],
+  'level-chain': ['input'],
+  matching: ['load', 'first', 'second', 'centre'],
+  waveguide: ['cutoffs', 'wavelength', 'velocity', 'impedance'],
+  'slotted-line': ['spacing', 'ratio', 'shift', 'power'],
 }
 
 const PRESET_KEYS: Record<DrillVisual['kind'], readonly string[]> = {
@@ -101,18 +109,21 @@ const PRESET_KEYS: Record<DrillVisual['kind'], readonly string[]> = {
   polarization: ['alphaDeg'],
   'link-ladder': ['distanceM', 'patternDb', 'polarizationDeg'],
   'noise-chain': ['antennaTemperatureK', 'gainDb', 'lossDb'],
+  'phasor-circuit': ['vMagnitude', 'delayNs'],
+  'level-chain': ['metres', 'gainDb'],
+  matching: ['solution', 'stage', 'network'],
+  waveguide: ['frequencyGhz', 'aMm'],
+  'slotted-line': ['shiftMm', 'roe'],
 }
 
 function allowedFocus(visual: DrillVisual): readonly string[] {
-  return visual.kind === 'noise-chain'
-    ? [...FOCUS['noise-chain'], ...visual.stages.map((s) => s.id)]
+  return visual.kind === 'noise-chain' || visual.kind === 'level-chain'
+    ? [...FOCUS[visual.kind], ...visual.stages.map((s) => s.id)]
     : FOCUS[visual.kind]
 }
 
 describe('the drill set', () => {
-  it('has between 7 and 9 drills, each with a unique id and code', () => {
-    expect(en.length).toBeGreaterThanOrEqual(7)
-    expect(en.length).toBeLessThanOrEqual(9)
+  it('gives each drill a unique id and code', () => {
     expect(new Set(en.map((d) => d.id)).size).toBe(en.length)
     expect(new Set(en.map((d) => d.code)).size).toBe(en.length)
   })
@@ -124,6 +135,16 @@ describe('the drill set', () => {
     expect(getDrill('nope', 'en')).toBeUndefined()
   })
 
+  it('only waits for an earlier part of the same drill', () => {
+    for (const drill of en) {
+      drill.parts.forEach((part, i) => {
+        if (part.after !== undefined) {
+          expect(drill.parts.slice(0, i).map((p) => p.id)).toContain(part.after)
+        }
+      })
+    }
+  })
+
   it('does not always put the right option on the same button', () => {
     const positions = en.flatMap((d) =>
       d.parts.flatMap((p) =>
@@ -133,11 +154,10 @@ describe('the drill set', () => {
     expect(new Set(positions).size).toBeGreaterThanOrEqual(3)
   })
 
-  it('runs from the pattern to the noise', () => {
-    expect(en[0]?.topic).toBe('pattern')
-    expect(en.map((d) => d.topic)).toContain('noise')
-    expect(en.map((d) => d.topic)).toContain('polarization')
-    expect(en.map((d) => d.topic)).toContain('link')
+  it('runs through the syllabus, from the circuits to the noise', () => {
+    expect(en[0]?.topic).toBe('circuits')
+    expect(en.at(-1)?.topic).toBe('noise')
+    expect(new Set(en.map((d) => d.topic)).size).toBe(8)
   })
 })
 

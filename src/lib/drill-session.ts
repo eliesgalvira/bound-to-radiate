@@ -21,6 +21,8 @@ export interface DrillSessionValue {
   readonly record: (key: string, outcome: PartOutcome) => void
   readonly forget: (key: string) => void
   readonly reset: () => void
+  /** Grows with each reset, so figures can start again too. */
+  readonly resets: number
 }
 
 export const DrillSessionContext = createContext<DrillSessionValue>({
@@ -32,6 +34,7 @@ export const DrillSessionContext = createContext<DrillSessionValue>({
   record: () => undefined,
   forget: () => undefined,
   reset: () => undefined,
+  resets: 0,
 })
 
 export function translator(locale: Locale) {

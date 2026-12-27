@@ -27,7 +27,25 @@ type PolarPlaneProps = {
   readonly showInput?: boolean
   /** Extra drawing on top, in plane coordinates (see `planePoint`). */
   readonly overlay?: ReactNode
+  /** Extra drawing under the axes and the data. */
+  readonly underlay?: ReactNode
   readonly ariaLabel?: string
+  readonly words?: PlaneWords
+}
+
+/** The four words printed around the plane. */
+type PlaneWords = {
+  readonly generator: string
+  readonly clockwise: string
+  readonly load: string
+  readonly counterclockwise: string
+}
+
+const ENGLISH: PlaneWords = {
+  generator: 'Generator',
+  clockwise: 'Clockwise',
+  load: 'Load',
+  counterclockwise: 'Counterclockwise',
 }
 
 /** Polyline through ρ(d) from the load to d = ℓ. */
@@ -63,7 +81,9 @@ function PolarPlane({
   onProbeChange,
   showInput = true,
   overlay,
+  underlay,
   ariaLabel = 'Polar plane of the reflection coefficient',
+  words = ENGLISH,
 }: PolarPlaneProps) {
   const drag = useRef<{ target: 'load' | 'probe'; angle: number } | null>(null)
   const rhoProbe = reflectionAt(rhoL, probeWl, alphaPerWl)
@@ -126,6 +146,7 @@ function PolarPlane({
           className="fill-reflected/[0.065]"
         />
       )}
+      {underlay}
       {/* Reference rings and axes: hardware, never data. */}
       {[0.25, 0.5, 0.75].map((r) => (
         <circle
@@ -233,7 +254,7 @@ function PolarPlane({
         textAnchor="end"
         className="plot-text-xs fill-foreground"
       >
-        Generator
+        {words.generator}
       </text>
       <text
         x={W - 8}
@@ -241,7 +262,7 @@ function PolarPlane({
         textAnchor="end"
         className="plot-text-xs fill-muted-foreground"
       >
-        Clockwise
+        {words.clockwise}
       </text>
       <path
         d={arcPath(R + 22, 102, 148)}
@@ -251,10 +272,10 @@ function PolarPlane({
         markerEnd="url(#cw-head)"
       />
       <text x={8} y={22} className="plot-text-xs fill-muted-foreground">
-        Load
+        {words.load}
       </text>
       <text x={8} y={47} className="plot-text-xs fill-muted-foreground">
-        Counterclockwise
+        {words.counterclockwise}
       </text>
 
       {/* The path ρ(d) takes from the load to the input. */}

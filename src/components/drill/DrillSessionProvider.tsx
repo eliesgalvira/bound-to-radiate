@@ -13,6 +13,7 @@ function DrillSessionProvider({ children }: { readonly children: ReactNode }) {
   const [outcomes, setOutcomes] = useState<
     Readonly<Record<string, PartOutcome>>
   >({})
+  const [resets, setResets] = useState(0)
   const value = useMemo(
     () => ({
       locale,
@@ -32,9 +33,11 @@ function DrillSessionProvider({ children }: { readonly children: ReactNode }) {
       },
       reset: () => {
         setOutcomes({})
+        setResets((count) => count + 1)
       },
+      resets,
     }),
-    [locale, mode, outcomes],
+    [locale, mode, outcomes, resets],
   )
   return (
     <DrillSessionContext.Provider value={value}>

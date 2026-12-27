@@ -7,11 +7,14 @@ import { DrillPartCard } from '@/components/drill/DrillPartCard.tsx'
 import { MathText } from '@/components/MathText.tsx'
 import type {
   Drill,
+  DrillPart,
   DrillSource,
   DrillTopic,
   Locale,
 } from '@/content/drill-types.ts'
 import { getDrills } from '@/content/drills.ts'
+import { asked, FINALS } from '@/content/finals.ts'
+import { workedProblems } from '@/content/problems.ts'
 import {
   partKey,
   tally,
@@ -23,6 +26,9 @@ import { useWide } from '@/lib/use-wide.ts'
 import { cn } from '@/lib/utils.ts'
 
 const TOPICS: readonly DrillTopic[] = [
+  'circuits',
+  'matching',
+  'guides',
   'pattern',
   'directivity',
   'polarization',
@@ -37,6 +43,9 @@ function useTopicLabel() {
   const { t } = useDrillSession()
   return (topic: DrillTopic) =>
     ({
+      circuits: t('Phasors and decibels', 'Fasors i decibels'),
+      matching: t('Impedance matching', "Adaptació d'impedàncies"),
+      guides: t('Waveguides', "Guies d'ona"),
       pattern: t('Radiation pattern', 'Diagrama de radiació'),
       directivity: t('Directivity and area', 'Directivitat i àrea'),
       polarization: t('Polarization', 'Polarització'),
@@ -49,10 +58,7 @@ function SourceBadge({ source }: { readonly source: DrillSource }) {
   const { t } = useDrillSession()
   const text =
     source.kind === 'exam-style'
-      ? t(
-          `Exam style (based on the collection, pages ${source.pages})`,
-          `Estil examen (basat en la col·lecció, pàgines ${source.pages})`,
-        )
+      ? t('Original problem, exam style', "Problema original, estil d'examen")
       : source.label
   return (
     <div className="flex flex-col gap-1">
@@ -162,14 +168,14 @@ function DrillHub() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-mono text-[11.5px] uppercase tracking-[0.09em] text-muted-foreground">
-          {t('Exam drill, antennas', 'Simulacre de control, antenes')}
+          {t('Exam drill', "Simulacre d'examen")}
         </p>
         <LanguageToggle />
       </div>
       <h1 className="mt-1.5 font-serif text-[30px] font-semibold leading-tight sm:text-[38px]">
         {t(
-          'Antenna problems, one part at a time',
-          "Problemes d'antenes, apartat per apartat",
+          'Exam problems, one part at a time',
+          "Problemes d'examen, apartat per apartat",
         )}
       </h1>
       <p className="mt-3 max-w-[68ch] font-serif text-[18px] leading-7 text-muted-foreground sm:text-[20px] sm:leading-8">
@@ -224,12 +230,79 @@ function DrillHub() {
           </section>
         )
       })}
+      <WorkedOnTheLine />
+      <AskedInFinals />
     </div>
   )
 }
 
+/** Question types by how many finals ask them, each with its lesson. */
+function AskedInFinals() {
+  const { t } = useDrillSession()
+  return (
+    <section className="mt-12">
+      <h2 className="font-serif text-[22px] font-semibold">
+        {t('What the finals ask', 'Què demanen els finals')}
+      </h2>
+      <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
+        {t(
+          'Number of finals with each question, out of the eight from June 2023 to June 2026. Every line opens its lesson.',
+          'En quants finals surt cada pregunta, dels vuit de juny de 2023 a juny de 2026. Cada línia obre la seva lliçó (en anglès).',
+        )}
+      </p>
+      <ul className="mt-3 border-t border-border sm:columns-2 sm:gap-10">
+        {asked.map((row) => (
+          <li key={row.en} className="break-inside-avoid">
+            <Link
+              to={row.to}
+              className={cn(
+                'flex items-baseline gap-4 border-b border-border py-2.5 text-[15px] hover:bg-card/70',
+                focusRing,
+              )}
+            >
+              <span className="w-12 shrink-0 font-mono text-[13px] tabular-nums text-incident-ink">
+                {row.finals} / {FINALS}
+              </span>
+              <span className="min-w-0">{t(row.en, row.ca)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function WorkedOnTheLine() {
+  const { t } = useDrillSession()
+  return (
+    <section className="mt-10">
+      <h2 className="font-serif text-[22px] font-semibold">
+        {t('Worked on the line', 'Resolts sobre la línia')}
+      </h2>
+      <ul className="mt-3 divide-y divide-border border-y border-border">
+        {workedProblems.map((problem) => (
+          <li key={problem.id}>
+            <Link
+              to={`/exams/${problem.id}`}
+              lang="en"
+              className={cn('block py-3.5 hover:bg-card/70', focusRing)}
+            >
+              <span className="block text-[16.5px] font-medium">
+                {problem.title}
+              </span>
+              <span className="block text-[14.5px] leading-6 text-muted-foreground">
+                {problem.exam}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function DrillView({ drill }: { readonly drill: Drill }) {
-  const { t, locale, outcomes } = useDrillSession()
+  const { t, locale, mode, outcomes, resets } = useDrillSession()
   const wide = useWide()
   const topicLabel = useTopicLabel()
   const drills = getDrills(locale)
@@ -242,14 +315,29 @@ function DrillView({ drill }: { readonly drill: Drill }) {
   const next = drills[(index + 1) % drills.length]
   const prev = drills[(index - 1 + drills.length) % drills.length]
 
-  const figure = (
-    <DrillFigure
-      key={`${drill.id}/${active?.id ?? ''}/${locale}`}
-      visual={drill.visual}
-      {...(active?.preset === undefined ? {} : { preset: active.preset })}
-      {...(active?.focus === undefined ? {} : { focus: active.focus })}
-    />
-  )
+  const isOpen = (id: string) => outcomes[partKey(drill.id, id)] === undefined
+  const waitsFor = (part: DrillPart) =>
+    part.after !== undefined && isOpen(part.after)
+      ? drill.parts.find((p) => p.id === part.after)?.label
+      : undefined
+
+  // The figure computes the answers, so an exam is done without it.
+  const figure =
+    mode === 'exam' && drill.parts.some((p) => isOpen(p.id)) ? (
+      <p className="rounded-lg border border-dashed border-border-strong px-4 py-3.5 text-[15px] leading-7 text-muted-foreground sm:px-5">
+        {t(
+          'Exam mode: the interactive figure can compute the answers, so it opens when every part is checked.',
+          "Mode examen: la figura interactiva pot calcular les respostes i s'obre quan has comprovat tots els apartats.",
+        )}
+      </p>
+    ) : (
+      <DrillFigure
+        key={`${drill.id}/${active?.id ?? ''}/${locale}/${mode}/${String(resets)}`}
+        visual={drill.visual}
+        {...(active?.preset === undefined ? {} : { preset: active.preset })}
+        {...(active?.focus === undefined ? {} : { focus: active.focus })}
+      />
+    )
 
   return (
     <div lang={locale} className="mx-auto max-w-[1280px] px-4 pb-24 sm:px-6">
@@ -354,6 +442,7 @@ function DrillView({ drill }: { readonly drill: Drill }) {
               key={`${part.id}/${locale}`}
               drillId={drill.id}
               part={part}
+              waitsFor={waitsFor(part)}
               active={i === activeIndex}
               onActivate={() => {
                 setActiveIndex(i)

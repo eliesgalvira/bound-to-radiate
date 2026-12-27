@@ -2,9 +2,15 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Moon, Sun } from 'lucide-react'
 import { LogoMark } from '@/components/Logo.tsx'
-import { navLinks } from '@/lib/routes.ts'
+import { unitLinks } from '@/lib/routes.ts'
 import { applyTheme, readTheme, type Theme } from '@/lib/theme.ts'
 import { cn } from '@/lib/utils.ts'
+
+const navItem =
+  '-mb-px flex items-center border-b-2 px-3 text-[14px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring xl:px-3.5'
+const here = 'border-incident font-medium text-foreground'
+const elsewhere =
+  'border-transparent text-muted-foreground hover:text-foreground'
 
 function SiteHeader() {
   const [theme, setTheme] = useState<Theme>(readTheme)
@@ -25,22 +31,28 @@ function SiteHeader() {
           </span>
         </Link>
         <nav aria-label="Main" className="ml-auto flex h-full items-stretch">
-          {navLinks.map((link) => (
+          {unitLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                cn(
-                  '-mb-px flex items-center border-b-2 px-1.5 text-[13px] min-[370px]:px-2.5 min-[370px]:text-[14px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-3.5',
-                  isActive
-                    ? 'border-incident font-medium text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground',
-                )
+                cn(navItem, 'max-lg:hidden', isActive ? here : elsewhere)
               }
             >
               {link.label}
             </NavLink>
           ))}
+          <Link to="/#units" className={cn(navItem, 'lg:hidden', elsewhere)}>
+            Units
+          </Link>
+          <NavLink
+            to="/exams"
+            className={({ isActive }) =>
+              cn(navItem, isActive ? here : elsewhere)
+            }
+          >
+            Practice
+          </NavLink>
         </nav>
         <button
           type="button"

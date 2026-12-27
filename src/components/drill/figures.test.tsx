@@ -15,6 +15,7 @@ function session(locale: Locale) {
     record: () => undefined,
     forget: () => undefined,
     reset: () => undefined,
+    resets: 0,
   }
 }
 
