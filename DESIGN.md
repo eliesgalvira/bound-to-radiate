@@ -50,6 +50,7 @@ Uppercase eyebrows only for Latin text: CSS uppercase turns ρ into Ρ and λ in
 
 - `Plot` publishes `--plot-px`, so `plot-text-*` keeps one apparent size at any width.
 - Positions on the line use the course convention: load at $z = 0$, generator at $z = -\ell$. Transient diagrams measure $z$ from the generator, as the exams do.
+- In a drill, a figure that could give the answer away keeps its computed values behind a button (`CoveredReadouts`). In exam mode the figure stays closed until every part is checked, and a question that gives away an earlier answer names that part in `after`.
 - Check labels at slider extremes and at 390, 1080 and 1440 px before calling a figure done.
 
 ## Copy

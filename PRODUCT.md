@@ -26,13 +26,16 @@ Prose starts from what the reader can see in the figure. Labels sit on the drawi
 
 ## What the exams ask
 
-Measured over the four midterms from November 2024 to April 2026 (share of points):
+Average share of points over the eight finals from June 2023 to June 2026, with every problem worth the same (the papers do not say):
 
-- Tema 1, phasors, power and decibels: 19 %.
-- Tema 2A and 2B, transients and line parameters: 27 %.
-- Tema 2C, sinusoidal steady state: 54 %.
+- Tema 1, phasors, power and decibels: 14 %.
+- Tema 2A and 2B, transients and line parameters: 18 %.
+- Tema 2C, sinusoidal steady state: 21 %.
+- Tema 3, impedance matching: 12 %.
+- Tema 4, rectangular waveguides: 14 %.
+- Tema 5, antennas and noise: 20 %.
 
-The polar ρ-plane is examined (November 2024 P7, April 2025 P8, June 2026 P3). The Smith chart is not, and the site does not use it.
+`src/content/finals.ts` counts how many finals ask each type of question. No final uses the Smith chart, circular guides, wall losses, radar or arrays. The Smith chart is an optional grid over the ρ-plane, wall losses, radar and arrays are short sections that say no final has asked for them, and circular guides are left out.
 
 Recurring mistakes the lessons target:
 
@@ -40,19 +43,26 @@ Recurring mistakes the lessons target:
 - Turning the wrong way on the ρ-plane. Toward the generator is clockwise, 720° per wavelength.
 - Mixing peak and rms phasors in power formulas.
 - Confusing λ/2 (maximum to maximum) with λ/4 (maximum to minimum).
+- Giving a stub the sign of $\bar B_1$. The line shows $\bar B_1$ and the stub needs the opposite.
+- Trusting the December 2026 formula sheet on $\ell = \frac{\lambda}{4}(\ldots)$ with angles in radians. The factor is $\lambda/(4\pi)$.
+- Counting an ohmic loss twice in $S/N$, once in the noise temperature and once in the signal.
 
 ## Not doing
 
 - No number on screen that the engine did not compute.
-- No Smith chart.
+- No exercise that needs the Smith chart.
+- No new statement copied from an exam or a problem collection. New problems use their own data.
 - No charting libraries. Figures are hand-built SVG.
 - No card grids on the home page.
 
 ## Routes
 
 - `/` home: wordmark, the line-to-antenna figure, the unit index.
+- `/phasors` Unit 01, voltage divider as arrows and scope traces, levels in dB (Tema 1).
 - `/transients` Unit 02, bounce diagram (Tema 2A).
 - `/standing-waves` Unit 03, polar ρ-plane and |V(z)| (Tema 2C).
-- `/exams/:id` worked exam problems: `june-2026-p3`, `nov-2025-p4`.
-
-Units 01, 04, 05 and 06 are listed on the home page and not written yet.
+- `/matching` Unit 04, eight networks as a circuit and as a path on the ρ-plane (Tema 3).
+- `/waveguides` Unit 05, dispersion of the modes, the TE₁₀ zigzag and the slotted line (Tema 4).
+- `/antennas` Unit 06, pattern, directivity, link, polarization and noise (Tema 5).
+- `/exams` practice: 19 problems by topic, in Catalan and English, and what the finals ask.
+- `/exams/:id` one problem. `june-2026-p3` and `nov-2025-p4` are worked on the line.

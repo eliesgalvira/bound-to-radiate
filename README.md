@@ -2,7 +2,7 @@
 
 Guide the wave until it breaks free.
 
-Interactive lessons on transmission lines: a bounce diagram for steps on a line, and a polar ρ-plane synced with the standing wave |V(z)|, both checked against solved exam problems.
+Interactive lessons on transmission lines, impedance matching, waveguides, antennas and noise. Every figure can be moved and computes its own numbers. Nineteen practice problems, in Catalan and English, ask for an answer before they explain it.
 
 ## Run it
 
