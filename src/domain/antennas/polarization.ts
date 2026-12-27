@@ -12,8 +12,11 @@ const RAD = Math.PI / 180
  * Two linearly polarized antennas turned α apart. The receiver only picks up
  * the projection E cosα of the field, and power goes with the square.
  */
-export const polarizationCoefficient = (alphaDeg: number): number =>
-  Math.cos(alphaDeg * RAD) ** 2
+export const polarizationCoefficient = (alphaDeg: number): number => {
+  const cp = Math.cos(alphaDeg * RAD) ** 2
+  // cos 90° leaves 6e-17 in floating point; crossed antennas share nothing.
+  return cp < 1e-30 ? 0 : cp
+}
 
 /** The rotation that gives a coefficient, in degrees between 0 and 90. */
 export const rotationFromCoefficientDeg = (cp: number): number =>
