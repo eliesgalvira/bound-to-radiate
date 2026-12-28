@@ -103,8 +103,8 @@ describe('the unit pages', () => {
     },
   )
 
-  it.each(['/phasors', '/matching', '/waveguides', '/antennas'])(
-    '%s: every entry of its contents exists, and it links to its drills',
+  it.each(units.map((unit) => unit.path))(
+    '%s: every entry of its contents exists, and typography is clean',
     (path) => {
       const html = render(path)
       const anchors = [...html.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1])
@@ -112,8 +112,14 @@ describe('the unit pages', () => {
       for (const id of anchors) {
         expect(html).toContain(`id="${id ?? ''}"`)
       }
-      expect(html).toContain('href="/exams/')
       expect(visibleText(html)).not.toMatch(BANNED)
+    },
+  )
+
+  it.each(['/phasors', '/matching', '/waveguides', '/antennas'])(
+    '%s links to its drills',
+    (path) => {
+      expect(render(path)).toContain('href="/exams/')
     },
   )
 

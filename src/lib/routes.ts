@@ -1,7 +1,7 @@
 export type Unit = {
   readonly number: string
   readonly title: string
-  /** One sentence on what the unit makes visible. */
+  /** One sentence on what the unit covers. */
   readonly tagline: string
   readonly tema: string
   /** Average share of the points of a final. */
@@ -16,17 +16,18 @@ export type Unit = {
 export const units: ReadonlyArray<Unit> = [
   {
     number: '01',
-    title: 'Phasors, power and decibels',
-    tagline: 'Read a time delay as a phase angle and express power in dBm.',
+    title: 'Phasors, power, and decibels',
+    tagline:
+      'Find an unknown load from a scope trace and track power in dBm along a cascade.',
     tema: 'Tema 1',
     weight: '14 % of final points',
     path: '/phasors',
   },
   {
     number: '02',
-    title: 'Bounces on a line',
+    title: 'Transients and bounce diagrams',
     tagline:
-      'How soon can the generator tell what sits at the far end of the line?',
+      'Follow steps and reflections wave by wave from switch-on to DC steady state.',
     tema: 'Tema 2A and 2B',
     weight: '18 % of final points',
     path: '/transients',
@@ -34,7 +35,8 @@ export const units: ReadonlyArray<Unit> = [
   {
     number: '03',
     title: 'Standing waves and the polar $\\rho$-plane',
-    tagline: 'How can two moving waves leave a voltage minimum standing still?',
+    tagline:
+      'Link rotation on the $\\rho$-plane to voltage envelopes, ROE, impedance, and power.',
     tema: 'Tema 2C',
     weight: '21 % of final points',
     path: '/standing-waves',
@@ -43,7 +45,7 @@ export const units: ReadonlyArray<Unit> = [
     number: '04',
     title: 'Impedance matching',
     tagline:
-      'Cancel the reflection with a quarter-wave section, a stub or one reactance.',
+      'Cancel reflections with quarter-wave sections, stubs, and L-networks.',
     tema: 'Tema 3',
     weight: '12 % of final points',
     path: '/matching',
@@ -52,16 +54,16 @@ export const units: ReadonlyArray<Unit> = [
     number: '05',
     title: 'Rectangular waveguides',
     tagline:
-      'Below the cutoff frequency waves die out. Above it, the $\\mathrm{TE}_{10}$ mode zigzags down the guide.',
+      'Cutoff frequencies, $\\mathrm{TE}_{10}$ dispersion, group velocity, and slotted-line loads.',
     tema: 'Tema 4',
     weight: '14 % of final points',
     path: '/waveguides',
   },
   {
     number: '06',
-    title: 'Antennas and noise',
+    title: 'Antennas and receiver noise',
     tagline:
-      'Trace a signal from a transmitting antenna to a receiver through sky noise.',
+      'Radiation patterns, directivity, Friis link budgets, polarization, and noise cascades.',
     tema: 'Tema 5',
     weight: '20 % of final points',
     path: '/antennas',
@@ -76,7 +78,7 @@ export type NavItem = {
 /** Every unit by its short name, for screens with room for all of them. */
 export const unitLinks: ReadonlyArray<NavItem> = [
   { to: '/phasors', label: 'Phasors' },
-  { to: '/transients', label: 'Bounces' },
+  { to: '/transients', label: 'Transients' },
   { to: '/standing-waves', label: 'Standing waves' },
   { to: '/matching', label: 'Matching' },
   { to: '/waveguides', label: 'Waveguides' },

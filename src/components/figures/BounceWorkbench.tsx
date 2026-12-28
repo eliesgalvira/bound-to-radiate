@@ -148,28 +148,29 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
   const readouts = (
     <>
       <Readout
-        label="Reflection at each end"
+        label="Reflections"
         value={
           <>
             ρ<sub>g</sub> = {sig(rg, 4)}, ρ<sub>L</sub> = {sig(rl, 4)}
           </>
         }
-        detail={isCurrent ? <>current waves reflect with −ρ</> : undefined}
+        detail={isCurrent ? <>current uses −ρ</> : undefined}
       />
       <Readout
         label="First wave"
         value={<>{waveLabel(firstWave(circuit), 1)}</>}
-        detail={<>Line impedance {fixed(state.z0, 0)} Ω</>}
+        detail={<>Z₀ = {fixed(state.z0, 0)} Ω</>}
       />
       <Readout
         label="Steady state"
         value={steady === null ? 'No steady state' : show(steady)}
         detail={
           steady === null ? (
-            'Both ends reflect every wave.'
+            '|ρg ρL| = 1'
           ) : (
             <>
-              Generator {fixed(state.rg, 1)} Ω, load {fixed(state.rl, 1)} Ω
+              R<sub>g</sub> = {fixed(state.rg, 1)} Ω, R<sub>L</sub> ={' '}
+              {fixed(state.rl, 1)} Ω
             </>
           )
         }
@@ -202,7 +203,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
       ) : null}
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <SliderControl
-          label="Generator resistance $R_g$"
+          label="Source $R_g$"
           value={state.rg}
           min={0}
           max={300}
@@ -213,7 +214,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
           }}
         />
         <SliderControl
-          label="Load resistance $R_L$"
+          label="Load $R_L$"
           value={state.rl}
           min={0}
           max={300}
@@ -224,7 +225,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
           }}
         />
         <SliderControl
-          label="Step amplitude $V_g$"
+          label="Step $V_g$"
           value={state.vg}
           min={1}
           max={20}
@@ -255,7 +256,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
     <FigureShell
       id="workbench"
       number="02"
-      title="Follow the echo"
+      title="Bounce diagram"
       aside={
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex gap-2">
@@ -559,7 +560,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
       </div>
       <div className="grid items-center gap-x-8 gap-y-2 border-t border-border bg-muted/75 px-4 py-2 sm:grid-cols-[1fr_auto] sm:px-5">
         <SliderControl
-          label="Time since switch-on"
+          label="Time $t$"
           value={state.tT}
           min={0}
           max={T_MAX}

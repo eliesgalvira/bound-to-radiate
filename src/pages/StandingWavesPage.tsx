@@ -5,20 +5,20 @@ import { ArrowRight } from 'lucide-react'
 import { EquationReveal } from '@/components/EquationReveal.tsx'
 import { StandingWaveWorkbench } from '@/components/figures/StandingWaveWorkbench.tsx'
 import { LessonLayout, P, ProseSection } from '@/components/LessonLayout.tsx'
-import type { TocItem } from '@/components/LessonToc.tsx'
 import { PredictionPrompt } from '@/components/PredictionPrompt.tsx'
+import type { TocItem } from '@/components/toc-rail.ts'
 
 const tex = String.raw
 
 const toc: ReadonlyArray<TocItem> = [
-  { id: 'top', title: 'The question' },
-  { id: 'workbench', title: 'Move the probe' },
-  { id: 'predict', title: 'A shorted line' },
-  { id: 'rotation', title: 'Why the angle doubles' },
-  { id: 'extrema', title: 'Reading the envelope' },
-  { id: 'bounces', title: 'Round trips' },
-  { id: 'power', title: 'Peak and rms power' },
-  { id: 'check', title: 'Check yourself' },
+  { id: 'top', title: 'Overview' },
+  { id: 'workbench', title: 'Polar $\\rho$-plane and envelope', depth: 2 },
+  { id: 'predict', title: 'Predict: shorted $\\lambda/4$ line', depth: 2 },
+  { id: 'rotation', title: 'Why $\\rho$ turns at $720^\\circ/\\lambda$' },
+  { id: 'extrema', title: 'Envelope, ROE, and impedance' },
+  { id: 'bounces', title: 'Generator round trips' },
+  { id: 'power', title: 'Power with rms and peak phasors' },
+  { id: 'check', title: 'Check: changing $R_g$', depth: 2 },
 ]
 
 function PresetButton({
@@ -53,8 +53,8 @@ function StandingWavesPage() {
   return (
     <LessonLayout
       eyebrow="Unit 03 / Sinusoidal steady state"
-      title="Standing waves"
-      lead={tex`Why do voltage peaks stay put when both waves are moving? Choose Peak, then Dip. How far does the ring turn?`}
+      title="Standing waves and the polar $\rho$-plane"
+      lead={tex`Two travelling waves moving in opposite directions create fixed voltage peaks and dips along the line. Switch between Peak and Dip below to see how position on the line maps to rotation on the $\rho$-plane.`}
       toc={toc}
     >
       <StandingWaveWorkbench
@@ -67,14 +67,14 @@ function StandingWavesPage() {
 
       <PredictionPrompt
         id="predict"
-        eyebrow="Predict before checking"
-        question={tex`Short the far end of an ideal line. The voltage there has to vanish. A quarter wavelength back, what would a meter see at the input?`}
-        options={['Another short', 'An open circuit', 'A matched line']}
+        eyebrow="Predict first"
+        question={tex`Short-circuit the far end of a lossless line so $V(0) = 0$. What input impedance does a meter see a quarter wavelength back, at $z = -\lambda/4$?`}
+        options={['Another short circuit', 'An open circuit', 'A matched load']}
         correct={1}
-        explanation={tex`A short sends back an inverted voltage wave. The extra trip out and back adds half a wavelength, flipping it again. At the input the voltages add and the currents cancel. With voltage but no current, the input looks open. Load the shorted line and slide the probe from the right end to the left.`}
+        explanation={tex`The short reflects an inverted voltage wave ($\rho_L = -1$). Moving $\lambda/4$ toward the generator adds a round-trip path of $\lambda/2$ ($180^\circ$), flipping the reflection again so $\rho(-\lambda/4) = +1$. There the two voltages add while the two currents cancel, making the input behave like an open circuit.`}
         action={
           <PresetButton
-            label="Load the shorted λ/4 line"
+            label="Load shorted λ/4 line"
             onClick={() => {
               load('quarter-short')
             }}
@@ -82,27 +82,30 @@ function StandingWavesPage() {
         }
       />
 
-      <ProseSection id="rotation" title="Why the angle doubles">
-        <P>{tex`Stand at the load and use the incoming voltage as a clock. The blue arrow tells you how large the echo is and how far its phase lags or leads. We call that comparison the reflection coefficient, $\rho = V^-/V^+$. The disc marks its value at the load, $\rho_L$. The ring makes the same comparison at the probe.`}</P>
-        <P>{tex`Now walk an eighth of a wavelength toward the generator. You meet the incoming wave $45^\circ$ earlier in its journey, but the echo has travelled an extra $45^\circ$. On your clock the echo has fallen behind by $90^\circ$. That’s the clockwise quarter turn you see on the circle.`}</P>
-        <P>{tex`Try increasing attenuation. For a probe a distance $d$ from the load, the echo has two lengths of cable to survive. Each costs a factor $e^{-\alpha d}$. The ring spirals inward even though the load hasn’t changed.`}</P>
+      <ProseSection
+        id="rotation"
+        title={tex`Why $\rho$ turns at $720^\circ/\lambda$`}
+      >
+        <P>{tex`At any point $z$ on the line, the reflection coefficient $\rho(z) = V^-(z)/V^+(z)$ measures the reflected wave relative to the incident wave. On the polar plane, the solid red disc marks $\rho_L$ at the load ($z = 0$) and the red ring marks $\rho(z)$ at the probe.`}</P>
+        <P>{tex`Move the probe a distance $d = \lambda/8$ toward the generator. You meet the incident wave $45^\circ$ earlier in its trip, so $V^+$ leads by $+45^\circ$, while the reflected wave has had to travel an extra $45^\circ$ past the load, so $V^-$ lags by $-45^\circ$. Their ratio $V^-/V^+$ therefore loses $90^\circ$ of phase. Every wavelength toward the generator rotates $\rho$ clockwise by $720^\circ$, so one full circle on the $\rho$-plane is $\lambda/2$ of line.`}</P>
+        <P>{tex`Raise the attenuation slider to see a lossy line. A distance $d$ from the load, $V^+$ is stronger by $e^{+\alpha d}$ (it has not suffered those losses yet) while $V^-$ is weaker by $e^{-\alpha d}$. Their ratio shrinks by $e^{-2\alpha d}$, turning the circle into an inward spiral.`}</P>
         <EquationReveal
-          sentence={tex`The round trip is $2d$. It costs twice the one-way loss and twice the one-way phase shift $\beta d$, where $\beta=2\pi/\lambda$.`}
+          sentence={tex`Moving a distance $d$ toward the generator doubles both the attenuation and the phase shift because the two waves travel in opposite directions.`}
           equation={tex`\rho(-d)=\rho_L\,e^{-2\alpha d}\,e^{-j\,4\pi d/\lambda} \qquad z=-d,\quad \gamma=\alpha+j\beta \qquad \rho(z)=\rho_L\,e^{2\gamma z}`}
         />
       </ProseSection>
 
-      <ProseSection id="extrema" title="Reading the envelope">
-        <P>{tex`Look at the triangle. Take the copper segment from $-1$ to the center as one unit of incoming voltage. Add the dashed arrow from the center to the ring. The dotted side joins the start to the finish, so its length is $|1+\rho|$. Multiply by the incoming amplitude to get the height of the black curve.`}</P>
-        <P>{tex`Choose Peak. The arrows point the same way. Choose Dip and they oppose each other. On an ideal line the ring needs half a turn to get from one to the other, so the probe travels $\lambda/4$. It takes another $\lambda/4$ to find the next peak. Press play. The instantaneous voltage changes, but these places of best and worst alignment stay put.`}</P>
+      <ProseSection id="extrema" title="Envelope, ROE, and impedance">
+        <P>{tex`Factor out the incident wave from the total voltage: $V(z) = V^+(z)[1 + \rho(z)]$. On the polar plane, the copper segment from $-1$ to the origin represents $1$ and the dashed blue arrow from the origin to the ring represents $\rho(z)$. Their vector sum is the dotted segment from $-1$ to the ring, of length $|1 + \rho(z)|$. Multiplying that length by $|V^+(z)|$ gives the height of the black voltage envelope.`}</P>
+        <P>{tex`Click Peak and the ring lands on the positive real axis, where the two waves add in phase to $1 + |\rho_L|$. Click Dip and it lands on the negative real axis, where they subtract to $1 - |\rho_L|$. On a lossless line, half a turn on the $\rho$-plane is $\lambda/4$, so a maximum and its neighbouring minimum are $\lambda/4$ apart while consecutive maxima are $\lambda/2$ apart. Press play to watch the instantaneous sinusoid oscillate inside this fixed envelope.`}</P>
         <EquationReveal
-          sentence={tex`On a lossless line, the longest and shortest sums have lengths $1+|\rho_L|$ and $1-|\rho_L|$. Their ratio is the standing-wave ratio, or ROE.`}
+          sentence={tex`On a lossless line, the ratio between maximum and minimum envelope voltage is the standing-wave ratio (ROE).`}
           equation={tex`|V(z)| = |V^+(z)|\,|1+\rho(z)| \qquad \mathrm{ROE} = \frac{|V|_{\max}}{|V|_{\min}} = \frac{1+|\rho_L|}{1-|\rho_L|}`}
         />
-        <P>{tex`Now choose Match load. The blue arrow shrinks to zero. The same incoming wave passes every point, and on an ideal line the envelope goes flat. A flat trace can carry power all the way to the load.`}</P>
-        <P>{tex`For current, the return wave travels against the positive direction. Subtract its arrow instead of adding it. That gives the vector from the ring to $+1$. Divide voltage by current and the two lengths that trade places at a peak and a dip become the impedance ratio.`}</P>
+        <P>{tex`Click Match load ($Z_L = Z_0$). The reflection vanishes ($\rho_L = 0$), $\mathrm{ROE} = 1$, and on a lossless line the envelope becomes flat.`}</P>
+        <P>{tex`For current, the reflected wave flows toward the generator, so $I(z) = (V^+(z)/Z_0)[1 - \rho(z)]$. Dividing voltage by current gives $Z(z) = Z_0(1 + \rho)/(1 - \rho)$. On a lossless line, moving $\lambda/4$ negates $\rho$, swapping numerator and denominator and inverting the normalized impedance; moving $\lambda/2$ restores the exact same impedance.`}</P>
         <EquationReveal
-          sentence={tex`On a lossless line a quarter turn of the wave means half a turn of $\rho$. The two factors swap places, inverting the normalized impedance. Another quarter wavelength restores it.`}
+          sentence={tex`Impedance repeats every $\lambda/2$ and inverts across every $\lambda/4$; at voltage maxima and minima it is purely real.`}
           equation={tex`Z=Z_0\,\frac{1+\rho}{1-\rho} \qquad Z(-\lambda/4)=\frac{Z_0^2}{Z_L} \qquad Z(-\lambda/2)=Z_L \qquad Z_{\max}=Z_0\,\mathrm{ROE} \qquad Z_{\min}=\frac{Z_0}{\mathrm{ROE}}`}
         />
         <p>
@@ -110,43 +113,43 @@ function StandingWavesPage() {
             to="/exams/june-2026-p3"
             className="inline-flex items-center gap-2 text-[16px] underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
           >
-            Find every peak from one measurement in June 2026 P3
+            Worked example: June 2026 P3-P4
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>
         </p>
       </ProseSection>
 
-      <ProseSection id="bounces" title="The echo that joins the next wave">
-        <P>{tex`At switch-on the generator sees the line impedance $Z_0$. The source resistance $R_g$ takes its share of the voltage and the rest launches down the cable. What happens when the first echo gets back?`}</P>
-        <P>{tex`At the input the echo is $\rho_e$ times the outgoing wave. The generator sends a fraction $\rho_g$ of that echo forward again. Draw this new arrow at the tip of the first, then repeat. Each arrow is the previous one multiplied by the same complex number $q=\rho_g\rho_e$.`}</P>
+      <ProseSection id="bounces" title="Generator round trips">
+        <P>{tex`When the generator turns on, the voltage divider of $R_g$ and $Z_0$ launches an initial forward wave $V_g Z_0/(Z_0 + R_g)$. When that wave reflects from the load and returns to the input, it arrives as $\rho_e$ times the outgoing wave. If $R_g \neq Z_0$, the generator reflects a fraction $\rho_g$ of it back down the line.`}</P>
+        <P>{tex`Each subsequent round trip multiplies the wave by the same complex factor $q = \rho_g\rho_e$. Summing every pass in sinusoidal steady state gives the exact incident phasor $V_e^+$ at the line input.`}</P>
         <EquationReveal
-          sentence={tex`The first arrow comes from the voltage divider. The others form a geometric series, $1+q+q^2+\ldots=1/(1-q)$ for $|q|<1$.`}
+          sentence={tex`The steady-state incident wave equals the first-pass divider output times the geometric series of all round trips, $1/(1 - \rho_g\rho_e)$.`}
           equation={tex`\rho_g=\frac{R_g-Z_0}{R_g+Z_0} \qquad V_e^+=\underbrace{V_g\frac{Z_0}{Z_0+R_g}}_{\text{first wave}}\;\underbrace{\frac{1}{1-\rho_g\rho_e}}_{\text{round trips}}`}
         />
-        <P>{tex`In November 2025 P4, $q=-j/6$. The first arrow points straight up at $j3.333\ \text{V}$. The next turns right, giving the sum a real part. The smaller arrows bring it to $0.54+j3.24\ \text{V}$. Load the problem and switch to a canonical generator. With $R_g=Z_0$, the first echo dies at the input and the round-trip factor becomes one.`}</P>
+        <P>{tex`In November 2025 P4, $R_g = 100\ \Omega$, $Z_0 = 50\ \Omega$, and $\rho_e = -j/2$, so $q = \rho_g\rho_e = -j/6$. The first pass launches $j3.333\ \text{V}$, and summing the round trips divides it by $1 + j/6$ to give $V_e^+ = 0.54 + j3.24\ \text{V}$. Load that preset and switch to a canonical generator ($R_g = Z_0$): $\rho_g$ drops to zero, the returning echo is absorbed at the input, and the round-trip factor becomes $1$.`}</P>
         <PresetButton
-          label="Load November 2025 P4–P5"
+          label="Load Nov 2025 P4-P5"
           onClick={() => load('nov-2025-p4')}
         />
       </ProseSection>
 
-      <ProseSection id="power" title="Half the voltage, a quarter of the power">
-        <P>{tex`Suppose the reflected arrow is half as long as the incoming one. The reflected current also halves. Power is voltage times current, so just a quarter of the incoming power returns. The load takes the other three quarters.`}</P>
-        <P>{tex`A canonical generator splits its voltage equally with the line. In rms units the outgoing power is therefore $|V_g/2|^2/Z_0$. With peak values you still need the average of $\cos^2$ over a cycle, which is $1/2$. Look for “valor de pic” or the coefficient of a cosine in the statement.`}</P>
+      <ProseSection id="power" title="Power with rms and peak phasors">
+        <P>{tex`If the reflected voltage has half the amplitude of the incident wave ($|\rho| = 0.5$), the reflected current also halves, so the reflected power is $0.5^2 = 0.25$ of the incident power. The remaining $75\%$ is absorbed by the load.`}</P>
+        <P>{tex`Check carefully whether an exam statement gives rms or peak phasors. A cosine such as $v_g(t) = 10\cos(\omega t)$ or the phrase "valor de pic" specifies a peak phasor, which adds a factor of $1/2$ to every power formula because the cycle average of $\cos^2(\omega t)$ is $1/2$.`}</P>
         <EquationReveal
-          sentence={tex`Subtract the reflected power at each end. The difference between net input power and power absorbed by the load heats the line.`}
+          sentence={tex`Net power at either end is incident minus reflected power; on a lossy line, the difference between input and load heats the cable.`}
           equation={tex`P^+=\frac{|V^+_{\rm rms}|^2}{Z_0}=\frac{|V^+_{\rm peak}|^2}{2Z_0} \qquad P_L=P^+_L(1-|\rho_L|^2) \qquad P_{\rm line}=P^+_e(1-|\rho_e|^2)-P_L`}
         />
-        <P>{tex`Switch from rms to peak on the workbench. It keeps the numerical voltage fixed, so the power halves. To describe the same physical wave in peak units, you’d have to multiply the rms voltage by $\sqrt{2}$.`}</P>
+        <P>{tex`Toggle between rms and peak on the workbench above. Keeping the numerical value of $V_g$ fixed while switching from rms to peak halves the computed power, because a peak amplitude of $10\ \text{V}$ carries only $10/\sqrt{2} \approx 7.07\ \text{V rms}$.`}</P>
       </ProseSection>
 
       <PredictionPrompt
         id="check"
-        eyebrow="Check yourself"
-        question={tex`Keep the load and the ideal line fixed. Replace a canonical generator with one whose resistance is $3Z_0$. What happens to the ROE?`}
-        options={['It rises', 'It stays the same', 'It falls']}
+        eyebrow="Check"
+        question={tex`Keep the load and lossless line fixed, and replace a canonical generator ($R_g = Z_0$) with one having $R_g = 3Z_0$. What happens to the ROE on the line?`}
+        options={['It increases', 'It stays the same', 'It decreases']}
         correct={1}
-        explanation={tex`The generator scales both voltage waves together. The height of the envelope can change, but the ring still travels on the same circle. Its radius $|\rho_L|$ alone fixes the ROE.`}
+        explanation={tex`Changing $R_g$ scales both $V^+$ and $V^-$ by the same factor $V_e^+$. Their ratio $\rho(z) = V^-/V^+$ depends only on the load and line, so $|\rho_L|$ and the ROE are unchanged.`}
       />
 
       <div className="mt-12 flex flex-wrap gap-3">
@@ -154,14 +157,14 @@ function StandingWavesPage() {
           to="/exams/june-2026-p3"
           className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2.5 text-[15px] text-card hover:bg-foreground/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          June 2026 P3–P4, step by step
+          Worked exam: June 2026 P3-P4
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <Link
           to="/exams/nov-2025-p4"
           className="inline-flex items-center gap-2 rounded-md border border-border-strong px-4 py-2.5 text-[15px] hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          November 2025 P4–P5
+          Worked exam: Nov 2025 P4-P5
         </Link>
       </div>
     </LessonLayout>

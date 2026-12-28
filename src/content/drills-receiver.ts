@@ -79,12 +79,12 @@ function linkToNoise(locale: Locale): Drill {
     code: 'A10',
     topic: 'noise',
     title: t(
-      'From the transmitter to the signal-to-noise ratio',
-      'Del transmissor a la relació senyal-soroll',
+      'Complete link budget to receiver S/N',
+      'Balanç complet fins a la relació senyal-soroll',
     ),
     scene: t(
-      'A small transmitter is heard from far away by a dish with a warm feed. Is the signal still above the noise?',
-      "Una parabòlica amb l'alimentador calent escolta de lluny un transmissor petit. El senyal encara queda per sobre del soroll?",
+      'Combine Friis transmission, polarization mismatch, antenna ohmic loss, and receiver noise temperature into output S/N.',
+      "Combina l'equació de Friis, el desacoblament de polarització, les pèrdues òhmiques de l'antena i el soroll del receptor per trobar la S/N.",
     ),
     source: {
       kind: 'exam-style',

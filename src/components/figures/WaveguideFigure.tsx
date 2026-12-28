@@ -93,30 +93,30 @@ function WaveguideFigure({
             detail={
               band === null
                 ? t(
-                    'two modes share it, so no single-mode band',
-                    'el comparteixen dos modes, no hi ha banda monomode',
+                    'degenerate cutoff (no single-mode band)',
+                    'tall degenerat (sense banda monomode)',
                   )
                 : t(
-                    `one mode from ${n(band[0] / 1e9, 2)} to ${n(band[1] / 1e9, 2)} GHz`,
-                    `un sol mode de ${n(band[0] / 1e9, 2)} a ${n(band[1] / 1e9, 2)} GHz`,
+                    `single mode: ${n(band[0] / 1e9, 2)} to ${n(band[1] / 1e9, 2)} GHz`,
+                    `monomode: ${n(band[0] / 1e9, 2)} a ${n(band[1] / 1e9, 2)} GHz`,
                   )
             }
           />
           <Readout
-            label={t('Modes that travel', 'Modes que es propaguen')}
+            label={t('Propagating modes', 'Modes que es propaguen')}
             value={String(
               alive.reduce((sum, mode) => sum + mode.families.length, 0),
             )}
             detail={
               names.length === 0
-                ? t('none at this frequency', 'cap a aquesta freqüència')
+                ? t('none below cutoff', 'cap per sota del tall')
                 : `${names.join(', ')}${alive.length > names.length ? '…' : ''}`
             }
           />
           {wave.propagates ? (
             <>
               <Readout
-                label={t('Wavelength in the guide', "Longitud d'ona a la guia")}
+                label={t('Guide wavelength', "Longitud d'ona a la guia")}
                 value={
                   <>
                     λ<sub>g</sub> = {n(wave.lambdaG * 1000, 2)} mm
@@ -138,7 +138,7 @@ function WaveguideFigure({
                 }
               />
               <Readout
-                label={t('Impedance of the mode', 'Impedància del mode')}
+                label={t('Wave impedance', "Impedància d'ona")}
                 value={
                   <>
                     Z<sub>TE</sub> = {n(wave.zTe, 1)} Ω
@@ -160,15 +160,12 @@ function WaveguideFigure({
               />
               {visual.showWallLoss ? (
                 <Readout
-                  label={t('Copper walls', 'Parets de coure')}
+                  label={t('Wall loss (copper)', 'Pèrdues en coure')}
                   value={`α = ${n(loss, 3)} dB/m`}
                   detail={
                     epsilonR === 1
-                      ? 'σ = 5.8·10⁷ S/m'
-                      : t(
-                          'walls only, dielectric loss left out',
-                          'només parets, sense pèrdues del dielèctric',
-                        )
+                      ? 'σ = 5.8 × 10⁷ S/m'
+                      : t('conductor loss only', 'només pèrdues a les parets')
                   }
                 />
               ) : null}
@@ -183,13 +180,10 @@ function WaveguideFigure({
               value={`α = ${n(wave.alpha * NEPER_TO_DB, 0)} dB/m`}
               detail={
                 wave.alpha === 0
-                  ? t(
-                      'β = 0 as well, nothing travels or fades',
-                      "β = 0 també, res no avança ni s'apaga",
-                    )
+                  ? 'β = 0, α = 0'
                   : t(
-                      `${n((wave.alpha * NEPER_TO_DB) / 100, 1)} dB lost per centimetre`,
-                      `${n((wave.alpha * NEPER_TO_DB) / 100, 1)} dB per centímetre`,
+                      `${n((wave.alpha * NEPER_TO_DB) / 100, 1)} dB/cm`,
+                      `${n((wave.alpha * NEPER_TO_DB) / 100, 1)} dB/cm`,
                     )
               }
             />
@@ -208,7 +202,7 @@ function WaveguideFigure({
             onChange={setGhz}
           />
           <SliderControl
-            label={t('Wide side $a$', 'Costat ample $a$')}
+            label={t('Width $a$', 'Amplada $a$')}
             value={aMm}
             min={visual.aMm * 0.6}
             max={visual.aMm * 1.6}
@@ -220,7 +214,7 @@ function WaveguideFigure({
             }}
           />
           <SliderControl
-            label={t('Narrow side $b$', 'Costat estret $b$')}
+            label={t('Height $b$', 'Alçada $b$')}
             value={bMm}
             min={visual.bMm * 0.5}
             max={aMm}
@@ -229,7 +223,10 @@ function WaveguideFigure({
             onChange={setBMm}
           />
           <SliderControl
-            label={t('Filling $\\varepsilon_r$', 'Farciment $\\varepsilon_r$')}
+            label={t(
+              'Dielectric $\\varepsilon_r$',
+              'Dielèctric $\\varepsilon_r$',
+            )}
             value={epsilonR}
             min={1}
             max={4}
@@ -244,15 +241,12 @@ function WaveguideFigure({
         <div className="grid @[760px]:grid-cols-2">
           <div className="border-b border-border p-3 sm:p-4 @[760px]:border-b-0 @[760px]:border-r">
             <p className="mb-1 text-[13px] text-muted-foreground">
-              {t(
-                'Drag the red line to change the frequency.',
-                'Arrossega la línia vermella per canviar la freqüència.',
-              )}
+              {t('Drag red line for frequency', 'Arrossega la línia vermella')}
               {propagatingModes(guide, visual.fMaxGhz * 1e9).length >
               DRAWN_MODES
                 ? t(
-                    ` Only the first ${String(DRAWN_MODES)} curves are drawn.`,
-                    ` Només es dibuixen les ${String(DRAWN_MODES)} primeres corbes.`,
+                    ` (first ${String(DRAWN_MODES)} curves shown)`,
+                    ` (primeres ${String(DRAWN_MODES)} corbes)`,
                   )
                 : ''}
             </p>

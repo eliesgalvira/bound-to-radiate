@@ -43,19 +43,15 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
 
   const names: Record<LinkStepId, [string, string, string]> = {
     available: [t('Available', 'Disponible'), '', ''],
-    delivered: [t('Into the antenna', "Entra a l'antena"), '× (1 − |ρ|²)', ''],
+    delivered: [t('Into antenna', "A l'antena"), '× (1 − |ρ|²)', ''],
     radiated: [t('Radiated', 'Radiada'), '× η', ''],
-    eirp: [t('Times D (EIRP)', 'Per D (PIRE)'), '× D', ''],
-    toward: [t('Toward the receiver', 'Cap al receptor'), '× t(θ, φ)', ''],
-    density: [t('Power density', 'Densitat de potència'), '÷ 4πr²', ''],
-    captured: [t('Captured, ideal', 'Captada, ideal'), '× A_ef', ''],
-    polarized: [
-      t('After polarization', 'Després de la polarització'),
-      '× cos²α',
-      '',
-    ],
-    ohmic: [t('After ohmic losses', 'Després de les pèrdues'), '× η', ''],
-    received: [t('Into the receiver', 'Entra al receptor'), '× (1 − |ρ|²)', ''],
+    eirp: [t('EIRP', 'PIRE'), '× D', ''],
+    toward: [t('Off-axis', 'Fora eix'), '× t(θ, φ)', ''],
+    density: [t('Power density', 'Densitat'), '÷ 4πr²', ''],
+    captured: [t('Captured (ideal)', 'Captada (ideal)'), '× A_ef', ''],
+    polarized: [t('Polarization', 'Polarització'), '× cos²α', ''],
+    ohmic: [t('After ohmic loss', 'Amb eficiència'), '× η', ''],
+    received: [t('Received', 'Rebuda'), '× (1 − |ρ|²)', ''],
   }
 
   const steps = ladder.steps
@@ -116,10 +112,7 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
           }}
         >
           <Readout
-            label={t(
-              'Power density at the receiver',
-              'Densitat de potència al receptor',
-            )}
+            label={t('Power density', 'Densitat de potència')}
             value={siIn(ladder.densityWm2, 'W/m²', locale)}
             detail={dbIn(
               10 * Math.log10(ladder.densityWm2) + 30,
@@ -129,13 +122,13 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
             )}
           />
           <Readout
-            label={t('Rms field there', 'Camp eficaç allà')}
+            label={t('Rms electric field', 'Camp elèctric eficaç')}
             value={siIn(ladder.fieldRms, 'V/m', locale)}
             detail="|E_ef| = √(120π ℘)"
           />
           {ladder.receivedW !== null ? (
             <Readout
-              label={t('Into the receiver', 'Entra al receptor')}
+              label={t('Received power', 'Potència rebuda')}
               value={siIn(ladder.receivedW, 'W', locale)}
               detail={dbIn(
                 10 * Math.log10(ladder.receivedW) + 30,
@@ -163,10 +156,7 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
             ) : null}
             {visual.sliders.includes('patternDb') ? (
               <SliderControl
-                label={t(
-                  'Pattern toward the receiver, $10\\log t$',
-                  'Diagrama cap al receptor, $10\\log t$',
-                )}
+                label={t('Pattern $10\\log t$', 'Diagrama $10\\log t$')}
                 value={patternDb}
                 min={-20}
                 max={0}
@@ -177,10 +167,7 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
             ) : null}
             {visual.sliders.includes('polarizationDeg') ? (
               <SliderControl
-                label={t(
-                  'Polarization rotation $\\alpha$',
-                  'Rotació de polarització $\\alpha$',
-                )}
+                label={t('Polarization angle $\\alpha$', 'Angle $\\alpha$')}
                 value={polDeg}
                 min={0}
                 max={90}
@@ -196,12 +183,12 @@ function LinkLadderFigure({ visual, preset, focus, covered = false }: Props) {
       <p className="px-4 pt-3 font-mono text-[12px] leading-5 text-muted-foreground sm:px-5">
         {narrow
           ? t(
-              'Each step is one factor, so in dB it is one addition. The bar shows the level within its unit.',
-              'Cada pas és un factor: en dB és una suma. La barra mostra el nivell dins de la seva unitat.',
+              'Each step adds in dB; bar shows relative level within its unit.',
+              'Cada pas suma en dB; la barra mostra el nivell dins la seva unitat.',
             )
           : t(
-              'Each rung is one factor, so in dB each step is one addition. Breaks mark a change of unit.',
-              "Cada graó és un factor: en dB cada pas és una suma. Els talls marquen un canvi d'unitat.",
+              'Each step adds in dB; dashed lines mark unit changes.',
+              "Cada pas suma en dB; les línies discontínues marquen canvis d'unitat.",
             )}
       </p>
       {narrow ? (

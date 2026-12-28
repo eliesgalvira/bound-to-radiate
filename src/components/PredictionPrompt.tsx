@@ -26,10 +26,7 @@ function PredictionPrompt({
 }: PredictionPromptProps) {
   const [chosen, setChosen] = useState<number | null>(null)
   return (
-    <section
-      id={id}
-      className="plate my-10 scroll-mt-28 px-4 py-5 sm:px-6 xl:scroll-mt-16"
-    >
+    <section id={id} className="plate my-10 px-4 py-5 sm:px-6">
       <p className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-incident-ink">
         {eyebrow}
       </p>
@@ -71,7 +68,7 @@ function PredictionPrompt({
         <div className="mt-4 border-t border-border pt-4" aria-live="polite">
           <p className="max-w-[68ch] text-[16px] leading-7">
             <span className="font-medium">
-              {chosen === correct ? 'Right. ' : 'Not quite. '}
+              {chosen === correct ? 'Correct. ' : 'Not quite. '}
             </span>
             <MathText text={explanation} />
           </p>

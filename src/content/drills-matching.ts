@@ -81,12 +81,12 @@ function quarterWaveCancel(locale: Locale): Drill {
     code: 'M1',
     topic: 'matching',
     title: t(
-      'Cancel, then a quarter wave',
-      "Cancel·lar i després un quart d'ona",
+      'Shunt element plus quarter-wave transformer',
+      "Element en paral·lel i tram de quart d'ona",
     ),
     scene: t(
-      'A quarter-wave section can only match a resistance. What has to happen to this load first?',
-      "Un tram de quart d'ona només adapta una resistència. Què li ha de passar abans a aquesta càrrega?",
+      'Cancel the load susceptance in parallel, match the remaining resistance with a quarter-wave section, and check the power gain.',
+      "Cancel·la la susceptància de la càrrega en paral·lel, adapta la resistència restant amb un tram de quart d'ona i calcula el guany de potència.",
     ),
     source: {
       kind: 'exam-style',
@@ -234,7 +234,10 @@ function quarterWaveCancel(locale: Locale): Drill {
     ],
     visual: {
       kind: 'matching',
-      title: t('B first, then λ/4', 'Primer B, després λ/4'),
+      title: t(
+        tex`B first, then $\lambda/4$`,
+        tex`Primer B, després $\lambda/4$`,
+      ),
       z0,
       rl: load.re,
       xl: load.im,
@@ -268,10 +271,13 @@ function lineThenQuarter(locale: Locale): Drill {
     id: 'line-then-quarter',
     code: 'M2',
     topic: 'matching',
-    title: t('Two sections of line', 'Dos trams de línia'),
+    title: t(
+      'Line section plus quarter-wave transformer',
+      "Tram de línia i transformador de quart d'ona",
+    ),
     scene: t(
-      'Without coils or capacitors, a piece of the same line can take the load to a point where it looks like a resistance. Where is it?',
-      'Sense bobines ni condensadors, un tros de la mateixa línia pot portar la càrrega fins a un punt on sembla una resistència. On és?',
+      'Move along the line to a purely resistive point, then match it with a quarter-wave section.',
+      "Mou-te per la línia fins a un punt purament resistiu i adapta'l amb un tram de quart d'ona.",
     ),
     source: {
       kind: 'exam-style',
@@ -418,7 +424,10 @@ function lineThenQuarter(locale: Locale): Drill {
     ],
     visual: {
       kind: 'matching',
-      title: t('A line, then λ/4', 'Una línia i després λ/4'),
+      title: t(
+        tex`A line, then $\lambda/4$`,
+        tex`Una línia i després $\lambda/4$`,
+      ),
       z0,
       rl: load.re,
       xl: load.im,
@@ -453,10 +462,10 @@ function stubMatch(locale: Locale): Drill {
     id: 'stub-match',
     code: 'M3',
     topic: 'matching',
-    title: t('A line and a shorted stub', 'Una línia i un stub en curt'),
+    title: t('Single shorted-stub match', 'Adaptació amb un stub en curt'),
     scene: t(
-      'Everything in this network is the same cable. How can two lengths of it make the echo disappear?',
-      "Tot en aquesta xarxa és el mateix cable. Com poden dues longituds fer desaparèixer l'eco?",
+      'Rotate to the g = 1 circle along the main line and cancel the remaining susceptance with a shorted stub.',
+      'Gira fins al cercle g = 1 per la línia principal i cancel·la la susceptància restant amb un stub en curtcircuit.',
     ),
     source: {
       kind: 'exam-style',
@@ -639,12 +648,12 @@ function lNetwork(locale: Locale): Drill {
     code: 'M4',
     topic: 'matching',
     title: t(
-      'Two small parts for a low impedance',
-      'Dues peces petites per a una impedància baixa',
+      'L-network for a low-impedance load',
+      'Xarxa en L per a una impedància baixa',
     ),
     scene: t(
-      'The input of a transistor is far below the line impedance. Which two parts lift it, and in which order?',
-      "L'entrada d'un transistor és molt per sota de la impedància de la línia. Quines dues peces la fan pujar i en quin ordre?",
+      'Choose the valid L-network order for a low-impedance transistor input and find both reactive elements.',
+      "Tria l'ordre vàlid de la xarxa en L per a una impedància baixa i calcula tots dos elements reactius.",
     ),
     source: {
       kind: 'exam-style',
@@ -766,7 +775,7 @@ function lNetwork(locale: Locale): Drill {
     ],
     visual: {
       kind: 'matching',
-      title: t('Two parts, two orders', 'Dues peces, dos ordres'),
+      title: t('L-network matching path', 'Camí de la xarxa en L'),
       z0,
       rl: load.re,
       xl: load.im,

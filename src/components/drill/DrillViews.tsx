@@ -58,7 +58,7 @@ function SourceBadge({ source }: { readonly source: DrillSource }) {
   const { t } = useDrillSession()
   const text =
     source.kind === 'exam-style'
-      ? t('Original problem, exam style', "Problema original, estil d'examen")
+      ? t('Exam-style problem', "Estil d'examen")
       : source.label
   return (
     <div className="flex flex-col gap-1">
@@ -180,8 +180,8 @@ function DrillHub() {
       </h1>
       <p className="mt-3 max-w-[68ch] font-serif text-[18px] leading-7 text-muted-foreground sm:text-[20px] sm:leading-8">
         {t(
-          'Each part asks for a number or a choice before it shows the solution, the reason and the trap. Exam mode hides hints and keeps score for the session.',
-          'Cada apartat demana un número o una opció abans de mostrar la solució, el perquè i el parany. En mode examen no hi ha pistes i la sessió porta el compte.',
+          'Answer each part before revealing the solution. Exam mode hides hints and tracks your score.',
+          'Respon cada apartat abans de veure la solució. En mode examen no hi ha pistes i es guarda la puntuació.',
         )}
       </p>
       <div className="mt-6">
@@ -246,8 +246,8 @@ function AskedInFinals() {
       </h2>
       <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
         {t(
-          'Number of finals with each question, out of the eight from June 2023 to June 2026. Every line opens its lesson.',
-          'En quants finals surt cada pregunta, dels vuit de juny de 2023 a juny de 2026. Cada línia obre la seva lliçó (en anglès).',
+          'How often each topic appears across the eight finals (June 2023 to June 2026).',
+          'Freqüència de cada tema als vuit finals (juny de 2023 a juny de 2026).',
         )}
       </p>
       <ul className="mt-3 border-t border-border sm:columns-2 sm:gap-10">
@@ -326,8 +326,8 @@ function DrillView({ drill }: { readonly drill: Drill }) {
     mode === 'exam' && drill.parts.some((p) => isOpen(p.id)) ? (
       <p className="rounded-lg border border-dashed border-border-strong px-4 py-3.5 text-[15px] leading-7 text-muted-foreground sm:px-5">
         {t(
-          'Exam mode: the interactive figure can compute the answers, so it opens when every part is checked.',
-          "Mode examen: la figura interactiva pot calcular les respostes i s'obre quan has comprovat tots els apartats.",
+          'Figure unlocks once every part is checked.',
+          "La figura s'obre en comprovar tots els apartats.",
         )}
       </p>
     ) : (

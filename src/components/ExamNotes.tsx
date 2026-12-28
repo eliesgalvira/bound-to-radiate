@@ -39,14 +39,14 @@ function Notes({
 function ExamNotes({ id, asked, given, missing, traps, topics }: Props) {
   const drills = getDrills('en').filter((drill) => topics.includes(drill.topic))
   return (
-    <ProseSection id={id} title="In the final">
+    <ProseSection id={id} title="Exam reference">
       <p>
         <MathText text={asked} />
       </p>
       <div className="space-y-7 text-[16px] leading-7">
-        <Notes title="The sheet gives you" items={given} />
-        <Notes title="You bring" items={missing} />
-        <Notes title="Where points are lost" items={traps} />
+        <Notes title="On the formula sheet" items={given} />
+        <Notes title="Not on the sheet" items={missing} />
+        <Notes title="Common mistakes" items={traps} />
         <div>
           <h3 className="font-serif text-xl font-semibold">Practice</h3>
           <ul className="mt-2 divide-y divide-border border-y border-border">

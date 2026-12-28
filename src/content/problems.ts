@@ -72,7 +72,7 @@ const june2026: WorkedProblem = {
     {
       title: 'Walk back to the load',
       prompt: tex`The probe sits $0.3\lambda$ from the load. Drag it to $z=0$. Which way does the ring turn, and what happens to its radius?`,
-      body: tex`Returning to the load removes $0.3\lambda$ from each leg of the round trip. The ring turns counterclockwise by $360^\circ \times 2 \times 0.3 = 216^\circ$. There’s no loss to undo, so the radius stays at $0.4$. Subtract one full turn to read the final angle.`,
+      body: tex`Returning to the load removes $0.3\lambda$ from each leg of the round trip, so the ring turns counterclockwise by $720^\circ \times 0.3 = 216^\circ$. On a lossless line the radius stays at $0.4$. Subtract $360^\circ$ to write the phase between $-180^\circ$ and $180^\circ$.`,
       equation: tex`\varphi_L = 120^\circ + 216^\circ - 360^\circ = -24^\circ`,
       result: tex`\rho_L = 0.4\angle -24^\circ`,
       answers: 0,
@@ -91,7 +91,7 @@ const june2026: WorkedProblem = {
     {
       title: 'Load and input impedance',
       prompt: tex`The line is $1.5\lambda$ long. Where should the input square land relative to the load dot?`,
-      body: tex`The two markers coincide. Every half wavelength retraces the circle, so three turns bring the input back to the load. The solid arrow is proportional to voltage and the dashed one to current. Their complex ratio gives $Z_L/Z_0$. The printed solution gives $-j76.82\ \Omega$ for the imaginary term. Direct division gives $-j75.82\ \Omega$.`,
+      body: tex`The two markers coincide: every $\lambda/2$ is a full circle on the $\rho$-plane, so $1.5\lambda$ is three full turns and brings $\rho_e$ back to $\rho_L$. Compute $Z_L = Z_0(1 + \rho_L)/(1 - \rho_L)$. Note: the printed exam key writes $-j76.82\ \Omega$ for the imaginary part; direct evaluation gives $-j75.82\ \Omega$.`,
       equation: tex`Z_L = Z_0\,\frac{1+\rho_L}{1-\rho_L} = 100\,\frac{1 + 0.4\angle -24^\circ}{1 - 0.4\angle -24^\circ} \qquad \rho_e = \rho_L\,e^{-j\,720^\circ \times 1.5} = \rho_L`,
       result: tex`Z_L = Z_e = 195.73 - j75.82\ \Omega`,
       answers: 1,
@@ -101,7 +101,7 @@ const june2026: WorkedProblem = {
     {
       title: 'Standing-wave ratio',
       prompt: tex`Drag the ring from the rightmost dot to the leftmost one. How much taller is the envelope at the first dot?`,
-      body: tex`Measure from $-1$ to the ring. At the rightmost point the echo adds its full length to one unit of incident voltage. At the leftmost point it subtracts that length. The incident amplitude cancels when you divide the two heights.`,
+      body: tex`From $-1$ to the rightmost point on the circle is $1 + |\rho_L| = 1.4$; to the leftmost point is $1 - |\rho_L| = 0.6$. The incident amplitude $|V^+|$ cancels when dividing maximum by minimum.`,
       equation: tex`\mathrm{ROE} = \frac{1 + 0.4}{1 - 0.4} = \frac{1.4}{0.6}`,
       result: tex`\mathrm{ROE} = 2.333`,
       answers: 2,
@@ -111,7 +111,7 @@ const june2026: WorkedProblem = {
     {
       title: 'Voltage peaks and dips',
       prompt: tex`Starting at the load, do you reach a peak or a dip first? Use the clockwise arc to locate it.`,
-      body: tex`From $-24^\circ$ the first crossing is the negative axis at $-180^\circ$. That puts a dip $156/720=0.2167$ wavelengths from the load. Another quarter wavelength brings a peak. Repeat each position every half wavelength, taking $z$ negative toward the generator. At each crossing the impedance is real.`,
+      body: tex`Moving clockwise from $-24^\circ$ hits the negative real axis ($-180^\circ$) first, a turn of $156^\circ$ or $156/720 = 0.2167\lambda$. The next peak is $\lambda/4$ further at $-0.4667\lambda$, and extrema repeat every $\lambda/2$. At every real-axis crossing the impedance is purely resistive.`,
       equation: tex`z_{\min} = -0.2167\lambda,\ -0.7167\lambda,\ -1.2167\lambda \qquad z_{\max} = -0.4667\lambda,\ -0.9667\lambda,\ -1.4667\lambda`,
       result: tex`R_{\max} = Z_0\,\mathrm{ROE} = 233.3\ \Omega \qquad R_{\min} = \frac{Z_0}{\mathrm{ROE}} = 42.86\ \Omega`,
       answers: 3,
@@ -129,7 +129,7 @@ const june2026: WorkedProblem = {
     {
       title: 'Power and extrema (P4)',
       prompt: tex`Park the ring at a voltage minimum. Are the currents helping or opposing each other there?`,
-      body: tex`The returning current reverses sign, so it adds where the voltages subtract. The matched generator launches half its open-circuit voltage, $1\ \text{V rms}$. That gives $10\ \text{mW}$ incident on the load. The returning voltage fraction is $0.4$, so the returning power fraction is $0.4^2=0.16$.`,
+      body: tex`The reflected current reverses sign, so currents add where voltages subtract. The canonical generator launches $V^+ = V_g/2 = 1\ \text{V rms}$, giving $P^+ = |V^+|^2/Z_0 = 10\ \text{mW}$. Since $|\rho_L|^2 = 0.16$, $16\%$ of that power reflects and $8.4\ \text{mW}$ reaches the load.`,
       equation: tex`P_L = P^+\bigl(1-|\rho_L|^2\bigr) \qquad |V|_{\max,\min} = |V^+|\,(1 \pm |\rho_L|) \qquad |I|_{\max,\min} = \frac{|V^+|}{Z_0}\,(1 \pm |\rho_L|)`,
       result: tex`P_L = 8.4\ \text{mW} \qquad V_{\max} = 1.4\ \text{V},\ V_{\min} = 0.6\ \text{V} \qquad I_{\max} = 14\ \text{mA},\ I_{\min} = 6\ \text{mA}`,
       answers: 4,
@@ -210,7 +210,7 @@ const nov2025: WorkedProblem = {
     {
       title: 'Current and power (P5)',
       prompt: tex`Move the probe back to the load. Why does the incident voltage turn only half as far as the reflection coefficient did?`,
-      body: tex`An incident wave makes just one crossing, losing $45^\circ$. At the load the return wave cancels half the incoming current. Average the square of the remaining sinusoid to get the factor $1/2$ in the power. Keep the unrounded voltage through the calculation. The printed solution truncates it to $2.67+j1.91\ \text{V}$.`,
+      body: tex`An incident wave makes a single pass of $\lambda/8$, losing $45^\circ$. At the load, $I_L = (V_L^+/Z_0)(1 - \rho_L) = V_L^+/(2Z_0)$. Because the phasors are peak amplitudes, average power includes the factor $1/2$. Keep full precision before rounding; the printed key truncates $V_L^+$ to $2.67 + j1.91\ \text{V}$.`,
       equation: tex`V_L^+ = V_e^+\,e^{-j\pi/4} = 2.676 + j1.911\ \text{V} \qquad I_L = \frac{V_L^+}{2Z_0} \qquad P_L = \tfrac{1}{2}\,|I_L|^2 R_L`,
       result: tex`I_L = 26.76 + j19.11\ \text{mA} \qquad P_L = 81.08\ \text{mW}`,
       answers: 1,

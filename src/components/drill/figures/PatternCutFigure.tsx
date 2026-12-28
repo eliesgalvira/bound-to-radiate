@@ -139,25 +139,22 @@ function PatternCutFigure({ visual, preset, focus }: Props) {
             }
             detail={
               beam === null
-                ? t(
-                    'no −3 dB points, since t = 1 everywhere',
-                    'sense punts a −3 dB: t = 1 a tot arreu',
-                  )
+                ? t('omnidirectional (t = 1)', 'omnidireccional (t = 1)')
                 : `${deg(beam.lowerDeg)} … ${deg(beam.upperDeg)}`
             }
           />
           {showD ? (
             <Readout
               label={t(
-                'Exact 2(n + 1) and from beamwidth 4π/Δθ²',
-                'Exacta 2(n + 1) i per ample de feix 4π/Δθ²',
+                'Directivity (exact / approx.)',
+                'Directivitat (exacta / aprox.)',
               )}
               value={`${num(exactD, 2, locale)} / ${num(approxD, 2, locale)}`}
               detail={`${dbIn(10 * Math.log10(exactD), 2, locale)} / ${dbIn(10 * Math.log10(approxD), 2, locale)}`}
             />
           ) : (
             <Readout
-              label={t('Formula of this cut', "Fórmula d'aquest tall")}
+              label={t('Cut formula', 'Fórmula del tall')}
               value={<MathText text={`$${cut.formula}$`} />}
             />
           )}
@@ -178,10 +175,7 @@ function PatternCutFigure({ visual, preset, focus }: Props) {
           />
           {cut.shape === 'cos-n' ? (
             <SliderControl
-              label={t(
-                'Exponent $n$ of $\\cos^n$',
-                'Exponent $n$ de $\\cos^n$',
-              )}
+              label={t('Exponent $n$', 'Exponent $n$')}
               value={n}
               min={1}
               max={16}

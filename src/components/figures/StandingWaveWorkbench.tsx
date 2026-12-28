@@ -84,12 +84,14 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
   const aligned = Math.abs(probe.rho.im) < 1e-7
   const ratio = abs(probe.v) / abs(probe.vPlus)
   const observation = matched
-    ? 'No echo. The voltage follows the incident wave.'
+    ? alphaPerWl > 0
+      ? 'Matched: no reflection (attenuates along line)'
+      : 'Matched: flat envelope'
     : aligned
       ? probe.rho.re > 0
-        ? 'In phase. The amplitudes add.'
-        : 'Half a turn apart. The amplitudes subtract.'
-      : 'The dotted length scales the incident voltage.'
+        ? 'In phase: amplitudes add'
+        : 'Opposite phase: amplitudes subtract'
+      : String.raw`Envelope $= |V^+|\,|1 + \rho|$`
   const readouts = (
     <>
       <Readout
@@ -106,12 +108,12 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         }
       />
       <Readout
-        label={alphaPerWl > 0 ? 'Standing wave at the load' : 'Standing wave'}
+        label={alphaPerWl > 0 ? 'ROE at load' : 'Standing-wave ratio'}
         value={<>ROE = {sig(solution.vswrLoad, 4)}</>}
         detail={
           <>
             {alphaPerWl > 0 ? (
-              <>ROE at input = {sig(solution.vswrIn, 4)}</>
+              <>input ROE = {sig(solution.vswrIn, 4)}</>
             ) : (
               <>
                 Z<sub>max</sub> = {sig(solution.zMax, 4)} Ω, Z<sub>min</sub> ={' '}
@@ -159,7 +161,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         }
       />
       <Readout
-        label="Incident wave at the input"
+        label="Input incident wave"
         value={
           <>
             V<sub>e</sub>
@@ -168,13 +170,13 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         }
         detail={
           <>
-            first wave {polarText(solution.singlePassVePlus, 3, 1)} V × round
-            trips {polarText(solution.bounceFactor, 3, 1)}
+            first pass {polarText(solution.singlePassVePlus, 3, 1)} V ×{' '}
+            {polarText(solution.bounceFactor, 3, 1)}
           </>
         }
       />
       <Readout
-        label={`Power, ${state.amplitude} phasors`}
+        label={`Power (${state.amplitude})`}
         value={
           <>
             P<sub>L</sub> = {si(solution.power.load, 'W')}
@@ -220,7 +222,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       ) : null}
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <SliderControl
-          label="Load resistance $R_L$"
+          label="Load $R_L$"
           value={state.rl}
           min={0}
           max={Math.max(300, Math.ceil(state.rl))}
@@ -231,7 +233,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           }}
         />
         <SliderControl
-          label="Load reactance $X_L$"
+          label="Load $X_L$"
           value={state.xl}
           min={Math.min(-200, Math.floor(state.xl))}
           max={Math.max(200, Math.ceil(state.xl))}
@@ -242,7 +244,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           }}
         />
         <SliderControl
-          label="Line length $\ell$"
+          label="Length $\ell$"
           value={state.lengthWl}
           min={0.05}
           max={2}
@@ -253,7 +255,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           }}
         />
         <SliderControl
-          label="Probe position $z$"
+          label="Probe $z$"
           value={state.probeWl}
           min={0}
           max={state.lengthWl}
@@ -275,7 +277,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           }}
         />
         <SliderControl
-          label="Generator resistance $R_g$"
+          label="Source $R_g$"
           value={rg}
           min={5}
           max={300}
@@ -292,8 +294,8 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           label="Generator"
           value={state.generator}
           options={[
-            { value: 'canonical', label: 'Canonical, Rg = Z0' },
-            { value: 'custom', label: 'Any Rg' },
+            { value: 'canonical', label: 'Canonical (Rg = Z0)' },
+            { value: 'custom', label: 'Custom Rg' },
           ]}
           onChange={(generator) => {
             set({ generator })
@@ -340,7 +342,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
   return (
     <FigureShell
       id="workbench"
-      title="From a peak to a dip"
+      title={String.raw`Polar $\rho$-plane and voltage envelope`}
       number="03"
       aside={
         <div className="flex flex-wrap items-center gap-2 max-[370px]:gap-1 max-[370px]:[&>button]:px-2">
@@ -397,8 +399,8 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
           <p className="mb-1 text-[13px] text-muted-foreground">
-            <span className="font-medium text-foreground">Polar plane</span>{' '}
-            &nbsp; Drag the disc to change the load.
+            <span className="font-medium text-foreground">Polar ρ-plane</span>{' '}
+            (drag load)
           </p>
           <div className="mx-auto max-w-[460px]">
             <PolarPlane
@@ -418,11 +420,9 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         <div className="p-3 sm:p-4">
           <p className="mb-1 text-[13px] text-muted-foreground">
             <span className="font-medium text-foreground">
-              {playing
-                ? `Wave on ${state.amplitude} scale`
-                : 'Voltage envelope'}
+              {playing ? `Wave (${state.amplitude})` : 'Voltage envelope'}
             </span>{' '}
-            &nbsp; Drag the ring to move the probe.
+            (drag probe)
           </p>
           <EnvelopePlot
             solution={solution}
@@ -438,7 +438,9 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border bg-muted/75 px-4 py-3 sm:px-5">
-        <p className="font-serif text-[19px] font-semibold">{observation}</p>
+        <p className="font-serif text-[19px] font-semibold">
+          <MathText text={observation} />
+        </p>
         <p className="font-mono text-sm sm:text-base" aria-live="polite">
           <span className="text-incident-ink">
             {sig(abs(probe.vPlus), 3)} V

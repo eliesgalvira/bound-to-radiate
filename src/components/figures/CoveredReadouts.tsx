@@ -33,7 +33,7 @@ function CoveredReadouts({
           }}
           className="rounded-sm border border-border-strong bg-card px-3 py-2 text-[13px] hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {t('Show the computed values', 'Mostra els valors calculats')}
+          {t('Show values', 'Mostra els valors')}
         </button>
       </dd>
     </div>

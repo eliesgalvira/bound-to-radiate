@@ -95,20 +95,14 @@ function PolarizationFigure({ visual, preset, focus }: Props) {
             detail={
               valid
                 ? `V_max = ${num(visual.vMaxMv, 0, locale)} mV, κ = ${num(visual.kappaMvPerDb, 1, locale)} mV/dB`
-                : t(
-                    'below 0.9 V the conversion no longer holds',
-                    'per sota de 0,9 V: la conversió ja no val',
-                  )
+                : t('below 0.9 V linear range', 'per sota de 0,9 V')
             }
           />
         </>
       }
       controls={
         <SliderControl
-          label={t(
-            'Rotation $\\alpha$ between the antennas',
-            'Rotació $\\alpha$ entre les antenes',
-          )}
+          label={t('Polarization angle $\\alpha$', 'Angle $\\alpha$')}
           value={alpha}
           min={-90}
           max={90}
@@ -119,7 +113,14 @@ function PolarizationFigure({ visual, preset, focus }: Props) {
       }
     >
       <div className="mx-auto max-w-[560px]">
-        <Plot viewW={viewW} viewH={viewH} ariaLabel={visual.title}>
+        <Plot
+          viewW={viewW}
+          viewH={viewH}
+          ariaLabel={t(
+            'Linear polarization projection, cos²α curve, and detector voltage',
+            'Projecció de polarització lineal, corba cos²α i tensió del detector',
+          )}
+        >
           <g opacity={dim('projection') === 1 || focus === 'aligned' ? 1 : 0.4}>
             <line
               x1={pcx}

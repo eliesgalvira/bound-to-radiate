@@ -217,7 +217,13 @@
 }
 
 html {
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: 7.5rem;
+}
+
+@media (min-width: 80rem) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
 }
 
 body {

@@ -108,7 +108,7 @@ function SlottedLineFigure({
       readouts={
         <CoveredReadouts covered={covered}>
           <Readout
-            label={t('Two plate minima', 'Dos mínims amb la placa')}
+            label={t('Short-plate spacing', 'Espaiat amb placa')}
             value={`${n(half, 2)} mm`}
             detail={
               <>
@@ -127,20 +127,17 @@ function SlottedLineFigure({
             }
             detail={
               flat
-                ? t(
-                    'z = 1, a flat field has no minimum',
-                    'z = 1, un camp pla no té cap mínim',
-                  )
+                ? t('z = 1 (matched)', 'z = 1 (adaptada)')
                 : Math.hypot(z.re, z.im) > 1e6
                   ? 'z = ∞'
                   : `z = ${n(z.re, 3)} ${z.im < 0 ? '−' : '+'} j${n(Math.abs(z.im), 3)}`
             }
           />
           <Readout
-            label={t('Echo', 'Eco')}
+            label={t('Return loss', 'Pèrdues de retorn')}
             value={
               flat
-                ? t('no echo', 'sense eco')
+                ? t('matched', 'adaptada')
                 : `RL = ${n(-20 * Math.log10(abs(rho)), 2)} dB`
             }
             detail={`ROE = ${n(roe, 2)}`}
@@ -167,10 +164,7 @@ function SlottedLineFigure({
       controls={
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <SliderControl
-            label={t(
-              'Shift of the minimum toward the generator $d$',
-              'Desplaçament del mínim cap al generador $d$',
-            )}
+            label={t('Minimum shift $d$', 'Desplaçament $d$')}
             value={shift}
             min={0}
             max={half}
@@ -191,10 +185,7 @@ function SlottedLineFigure({
       }
     >
       <p className="px-4 pt-3 text-[13px] text-muted-foreground sm:px-5">
-        {t(
-          'Drag the red minimum along the guide.',
-          'Arrossega el mínim vermell per la guia.',
-        )}
+        {t('Drag any red minimum', 'Arrossega un mínim vermell')}
       </p>
       <Plot
         viewW={W}

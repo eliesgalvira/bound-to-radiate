@@ -66,21 +66,15 @@ function BeamAreaFigure({ visual, preset, focus }: Props) {
             )}
           />
           <Readout
-            label={t(
-              'Directivity, 4π/(Δθ_E Δθ_H)',
-              'Directivitat, 4π/(Δθ_E Δθ_H)',
-            )}
+            label={t('Directivity (approx.)', 'Directivitat (aprox.)')}
             value={num(area.directivity, 1, locale)}
             detail={dbIn(area.directivityDb, 2, locale)}
           />
           {lambda !== null && aef !== null ? (
             <Readout
-              label={t('Effective area, λ²D/4π', 'Àrea efectiva, λ²D/4π')}
+              label={t('Effective area', 'Àrea efectiva')}
               value={`${num(aef * 1e4, 2, locale)} cm²`}
-              detail={t(
-                `wavelength ${num(lambda * 100, 3, locale)} cm`,
-                `longitud d'ona ${num(lambda * 100, 3, locale)} cm`,
-              )}
+              detail={`λ = ${num(lambda * 100, 3, locale)} cm`}
             />
           ) : null}
         </>
@@ -88,7 +82,7 @@ function BeamAreaFigure({ visual, preset, focus }: Props) {
       controls={
         <div className="grid gap-4 sm:grid-cols-2">
           <SliderControl
-            label={`Δθ ${visual.labelA}`}
+            label={`${visual.labelA} $\\Delta\\theta$`}
             value={a}
             min={5}
             max={120}
@@ -97,7 +91,7 @@ function BeamAreaFigure({ visual, preset, focus }: Props) {
             onChange={setA}
           />
           <SliderControl
-            label={`Δθ ${visual.labelB}`}
+            label={`${visual.labelB} $\\Delta\\theta$`}
             value={b}
             min={5}
             max={120}

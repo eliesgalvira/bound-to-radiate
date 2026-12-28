@@ -124,8 +124,8 @@ function LevelChainFigure({
           {firstCable === undefined ? null : (
             <SliderControl
               label={t(
-                `Length of ${firstCable.label}`,
-                `Longitud de ${firstCable.label}`,
+                `${firstCable.label} length`,
+                `Longitud (${firstCable.label})`,
               )}
               value={metres}
               min={0}
@@ -137,10 +137,7 @@ function LevelChainFigure({
           )}
           {firstAmp === undefined ? null : (
             <SliderControl
-              label={t(
-                `Gain of ${firstAmp.label}`,
-                `Guany de ${firstAmp.label}`,
-              )}
+              label={t(`${firstAmp.label} gain`, `Guany (${firstAmp.label})`)}
               value={gainDb}
               min={0}
               max={40}

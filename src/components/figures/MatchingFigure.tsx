@@ -153,17 +153,17 @@ function MatchingFigure({
       ? null
       : design.reason === 'reactive'
         ? t(
-            'This load absorbs no power, so no lossless network can match it.',
-            'Aquesta càrrega no absorbeix potència i cap xarxa sense pèrdues la pot adaptar.',
+            'Purely reactive load: no lossless network can match it.',
+            'Càrrega purament reactiva: cap xarxa sense pèrdues la pot adaptar.',
           )
         : network === 'l-shunt-first'
           ? t(
-              'The load sits inside the circle g = 1. A parallel element moves it along its own circle of constant g, which never meets r = 1. Put X on the load.',
-              'La càrrega és dins del cercle g = 1. Un element en paral·lel la mou pel seu cercle de g constant, que no talla mai r = 1. Posa X a la càrrega.',
+              'Inside g = 1: a shunt element moves along constant g and never reaches r = 1. Put X on the load.',
+              'Dins de g = 1: un element en paral·lel es mou per g constant i no talla r = 1. Posa X a la càrrega.',
             )
           : t(
-              'The load sits inside the circle r = 1. A series element moves it along its own circle of constant r, which never meets g = 1. Put B on the load.',
-              'La càrrega és dins del cercle r = 1. Un element en sèrie la mou pel seu cercle de r constant, que no talla mai g = 1. Posa B a la càrrega.',
+              'Inside r = 1: a series element moves along constant r and never reaches g = 1. Put B on the load.',
+              'Dins de r = 1: un element en sèrie es mou per r constant i no talla g = 1. Posa B a la càrrega.',
             )
 
   return (
@@ -223,7 +223,7 @@ function MatchingFigure({
                   {step.kind === 'line' ? '' : partOf(step)}
                   {step.kind === 'shunt' && ratio === 1 ? (
                     <span className="block">
-                      {t('or a stub: shorted', 'o un stub: en curt')}{' '}
+                      {t('stub: short', 'stub: curt')}{' '}
                       {n(stubLength(step.b, 'short'), 3)}λ, {t('open', 'obert')}{' '}
                       {n(stubLength(step.b, 'open'), 3)}λ
                     </span>
@@ -238,11 +238,8 @@ function MatchingFigure({
           <Readout
             label={
               shown === 0
-                ? t('Power reflected', 'Potència reflectida')
-                : t(
-                    `What the line sees at ${String(shown)}`,
-                    `El que veu la línia a ${String(shown)}`,
-                  )
+                ? t('Reflected power', 'Potència reflectida')
+                : t(`Plane ${String(shown)}`, `Pla ${String(shown)}`)
             }
             value={
               shown === 0
@@ -286,7 +283,7 @@ function MatchingFigure({
           ) : null}
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <SliderControl
-              label={t('Load resistance $R_L$', 'Resistència $R_L$')}
+              label={t('Load $R_L$', 'Resistència $R_L$')}
               value={load.rl}
               min={1}
               max={Math.max(300, Math.ceil(load.rl))}
@@ -297,7 +294,7 @@ function MatchingFigure({
               }}
             />
             <SliderControl
-              label={t('Load reactance $X_L$', 'Reactància $X_L$')}
+              label={t('Load $X_L$', 'Reactància $X_L$')}
               value={load.xl}
               min={Math.min(-200, Math.floor(load.xl))}
               max={Math.max(200, Math.ceil(load.xl))}
@@ -353,8 +350,8 @@ function MatchingFigure({
           <div className="border-b border-border p-3 sm:p-4 @[760px]:border-b-0 @[760px]:border-r">
             <p className="mb-1 text-[13px] text-muted-foreground">
               {t(
-                'Drag the disc to change the load. The centre is the match.',
-                'Arrossega el disc per canviar la càrrega. El centre és la línia adaptada.',
+                'Drag load. Centre = matched.',
+                'Arrossega la càrrega. Centre = adaptada.',
               )}
             </p>
             <div className="mx-auto max-w-[460px]">

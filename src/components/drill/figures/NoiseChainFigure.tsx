@@ -182,27 +182,21 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
       readouts={
         <>
           <Readout
-            label={t('T_eq at the antenna', "T_eq a l'antena")}
+            label={t('Equivalent temp.', 'Temp. equivalent')}
             value={kelvin(result.equivalentK, locale)}
           />
           <Readout
-            label={t(
-              'System temperature, T_a + T_eq',
-              'Temperatura de sistema, T_a + T_eq',
-            )}
+            label={t('System T_a + T_eq', 'Sistema T_a + T_eq')}
             value={kelvin(result.systemK, locale)}
           />
           <Readout
-            label={t('Gain of the whole chain', 'Guany de tota la cadena')}
+            label={t('Total gain', 'Guany total')}
             value={factor(result.totalGain, locale)}
             detail={dbIn(toDb(result.totalGain), 2, locale)}
           />
           {result.noiseOutW !== null ? (
             <Readout
-              label={t(
-                'Noise at the output, k (T_a + T_eq) B × gain',
-                'Soroll a la sortida, k (T_a + T_eq) B × guany',
-              )}
+              label={t('Output noise', 'Soroll a la sortida')}
               value={siIn(result.noiseOutW, 'W', locale)}
               detail={dbIn(toDb(result.noiseOutW) + 30, 2, locale, 'dBm')}
             />
@@ -210,15 +204,12 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {result.signalOutW !== null && result.signalToNoise !== null ? (
             <>
               <Readout
-                label={t('Signal at the output', 'Senyal a la sortida')}
+                label={t('Output signal', 'Senyal a la sortida')}
                 value={siIn(result.signalOutW, 'W', locale)}
                 detail={dbIn(toDb(result.signalOutW) + 30, 2, locale, 'dBm')}
               />
               <Readout
-                label={t(
-                  'S/N, the same at the mark and at the output',
-                  'S/N, la mateixa a la marca i a la sortida',
-                )}
+                label={t('Output S/N', 'S/N a la sortida')}
                 value={num(result.signalToNoise, 1, locale)}
                 detail={dbIn(toDb(result.signalToNoise), 2, locale)}
               />
@@ -227,8 +218,8 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {snLoss !== null ? (
             <Readout
               label={t(
-                'S/N lost between the first amplifier and the output',
-                'S/N perduda entre el primer amplificador i la sortida',
+                'S/N drop (amp 1 to out)',
+                'Caiguda S/N (ampli 1 a sortida)',
               )}
               value={num(snLoss, 4, locale)}
               detail={dbIn(toDb(snLoss), 3, locale)}
@@ -255,8 +246,8 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {visual.sliders.includes('gainDb') && firstAmp !== undefined ? (
             <SliderControl
               label={t(
-                `Gain of the ${firstAmp.label.toLowerCase()}`,
-                `Guany: ${firstAmp.label.toLowerCase()}`,
+                `${firstAmp.label} gain`,
+                `Guany (${firstAmp.label.toLowerCase()})`,
               )}
               value={gainDb}
               min={0}
@@ -269,8 +260,8 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {visual.sliders.includes('lossDb') && firstLine !== undefined ? (
             <SliderControl
               label={t(
-                `Loss of the ${firstLine.label.toLowerCase()}`,
-                `Pèrdues: ${firstLine.label.toLowerCase()}`,
+                `${firstLine.label} loss`,
+                `Pèrdues (${firstLine.label.toLowerCase()})`,
               )}
               value={lossDb}
               min={0}
@@ -316,7 +307,7 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           className="plot-halo plot-text-xs font-mono"
           fill="var(--foreground)"
         >
-          {t('everything is added here', 'tot se suma aquí')}
+          {t('reference plane', 'pla de referència')}
         </text>
 
         {/* The chain, top to bottom, ending at the output. */}
@@ -435,16 +426,16 @@ function NoiseChainFigure({ visual, preset, focus }: Props) {
           {narrow ? (
             <>
               <tspan x={16}>
-                {t('At the mark, each block is', 'A la marca, cada bloc val')}
+                {t('Referred to antenna:', "Referit a l'antena:")}
               </tspan>
               <tspan x={16} dy="1.35em">
-                {t('own ÷ gain in front', 'propi ÷ guany al davant')}
+                {t('stage T_e ÷ prior gain', 'T_e etapa ÷ guany previ')}
               </tspan>
             </>
           ) : (
             t(
-              'At the mark, each block is own ÷ gain in front',
-              'A la marca, cada bloc val propi ÷ guany al davant',
+              'Referred to antenna: stage T_e ÷ prior gain',
+              "Referit a l'antena: T_e etapa ÷ guany previ",
             )
           )}
         </text>

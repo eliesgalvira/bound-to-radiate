@@ -123,7 +123,7 @@ function PhasorFigure({
             detail={`τ = ${n(delayNs, 2)} ns, T = ${n(periodNs, 2)} ns`}
           />
           <Readout
-            label={t('Load as a series pair', 'Càrrega en sèrie')}
+            label={t('Series equivalent', 'Equivalent sèrie')}
             value={`Z = ${n(z.re, 1)} ${z.im < 0 ? '−' : '+'} j${n(Math.abs(z.im), 1)} Ω`}
             detail={
               Math.abs(z.im) < 0.05
@@ -132,7 +132,7 @@ function PhasorFigure({
             }
           />
           <Readout
-            label={t('Load as a parallel pair', 'Càrrega en paral·lel')}
+            label={t('Parallel equivalent', 'Equivalent paral·lel')}
             value={`Y = ${n(y.re * 1000, 2)} ${y.im < 0 ? '−' : '+'} j${n(Math.abs(y.im * 1000), 2)} mS`}
             detail={
               lossless
@@ -143,11 +143,11 @@ function PhasorFigure({
             }
           />
           <Readout
-            label={t('Power in the load', 'Potència a la càrrega')}
+            label={t('Load power', 'Potència a la càrrega')}
             value={siIn(power, 'W', locale)}
             detail={t(
-              `${n((power / available) * 100, 1)} % of the available ${siIn(available, 'W', locale)}`,
-              `${n((power / available) * 100, 1)} % de la disponible, ${siIn(available, 'W', locale)}`,
+              `${n((power / available) * 100, 1)} % of ${siIn(available, 'W', locale)} available`,
+              `${n((power / available) * 100, 1)} % de ${siIn(available, 'W', locale)} disponibles`,
             )}
           />
         </CoveredReadouts>
@@ -155,10 +155,7 @@ function PhasorFigure({
       controls={
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <SliderControl
-            label={t(
-              'Amplitude on the scope $|V_L|$',
-              "Amplitud a l'oscil·loscopi $|V_L|$",
-            )}
+            label={t('Load amplitude $|V_L|$', 'Amplitud $|V_L|$')}
             value={magnitude}
             min={vg * 0.03}
             max={vg}
@@ -186,10 +183,7 @@ function PhasorFigure({
         <div className="grid @[760px]:grid-cols-2">
           <div className="border-b border-border p-3 sm:p-4 @[760px]:border-b-0 @[760px]:border-r">
             <p className="mb-1 text-[13px] text-muted-foreground">
-              {t(
-                'Drag the tip of the load voltage.',
-                'Arrossega la punta de la tensió de la càrrega.',
-              )}
+              {t('Phasor diagram (drag tip)', 'Diagrama fasorial (arrossega)')}
             </p>
             <div className="mx-auto max-w-[500px]">
               <Plot
@@ -247,10 +241,7 @@ function PhasorFigure({
                   textAnchor="middle"
                   className="plot-text-xs fill-muted-foreground"
                 >
-                  {t(
-                    'lossless loads, coils above',
-                    'càrregues sense pèrdues, bobines a dalt',
-                  )}
+                  {t('lossless (inductive)', 'sense pèrdues (inductiu)')}
                 </text>
                 <text
                   x={PLANE_X + PLANE_W / 2}
@@ -258,7 +249,7 @@ function PhasorFigure({
                   textAnchor="middle"
                   className="plot-text-xs fill-muted-foreground"
                 >
-                  {t('capacitors below', 'condensadors a baix')}
+                  {t('capacitive', 'capacitiu')}
                 </text>
                 <line
                   x1={PLANE_X}
@@ -318,10 +309,7 @@ function PhasorFigure({
           </div>
           <div className="flex flex-col justify-center p-3 sm:p-4">
             <p className="mb-1 text-[13px] text-muted-foreground">
-              {t(
-                'The same two voltages on the scope.',
-                "Les mateixes dues tensions a l'oscil·loscopi.",
-              )}
+              {t('Scope trace', 'Oscil·loscopi')}
             </p>
             <Plot
               viewW={W}

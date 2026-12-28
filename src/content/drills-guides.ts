@@ -49,12 +49,12 @@ function guideModes(locale: Locale): Drill {
     code: 'G1',
     topic: 'guides',
     title: t(
-      'Which waves fit in a rectangular tube',
-      'Quines ones caben en un tub rectangular',
+      'Cutoffs, guide wavelength, and pulse delay',
+      "Talls, longitud d'ona a la guia i retard de pols",
     ),
     scene: t(
-      'A metal tube lets some frequencies through and stops the rest. Where does it start to carry a wave, and how fast does a pulse travel in it?',
-      'Un tub de metall deixa passar unes freqüències i en frena la resta. On comença a portar una ona i a quina velocitat hi viatja un pols?',
+      'Find the single-mode band, guide wavelength, and group-velocity delay of a rectangular air-filled waveguide.',
+      "Troba la banda monomode, la longitud d'ona a la guia i el retard de velocitat de grup d'una guia rectangular d'aire.",
     ),
     source: {
       kind: 'exam-style',
@@ -230,10 +230,13 @@ function slottedLoad(locale: Locale): Drill {
     id: 'slotted-load',
     code: 'G2',
     topic: 'guides',
-    title: t('A load found with a ruler', 'Una càrrega trobada amb un regle'),
+    title: t(
+      'Slotted-line load measurement',
+      'Mesura de càrrega en línia ranurada',
+    ),
     scene: t(
-      'A probe slides along a guide and only reads where the field is strong or weak. How does that reveal the frequency and the load?',
-      'Una sonda llisca per una guia i només llegeix on el camp és fort o feble. Com pot dir la freqüència i la càrrega?',
+      'Extract frequency, reflection magnitude, phase, and load type from standing-wave minima along a waveguide.',
+      "Troba la freqüència, el mòdul i la fase de la reflexió i el tipus de càrrega a partir dels mínims d'ona estacionària.",
     ),
     source: {
       kind: 'exam-style',
@@ -401,10 +404,13 @@ function guidePower(locale: Locale): Drill {
     id: 'guide-power',
     code: 'G3',
     topic: 'guides',
-    title: t('How strong is the field inside', 'Quant val el camp a dins'),
+    title: t(
+      'Waveguide field strength and mismatched horn',
+      'Camp dins la guia i botzina desadaptada',
+    ),
     scene: t(
-      'A guide feeds a horn that sends part of the wave back. What field do the walls have to stand, and how much power leaves the horn?',
-      "Una guia alimenta una botzina que torna part de l'ona. Quin camp han d'aguantar les parets i quanta potència surt de la botzina?",
+      'Find wave impedance, incident and peak electric field, and radiated power for a waveguide feeding a mismatched horn.',
+      "Calcula la impedància d'ona, el camp elèctric incident i màxim i la potència radiada en una guia acabada en botzina.",
     ),
     source: {
       kind: 'exam-style',

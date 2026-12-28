@@ -19,10 +19,11 @@ function HomePage() {
           <HeroFigure />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 sm:mt-6">
-          <p className="max-w-[63ch] text-pretty text-[15px] leading-6 sm:text-base sm:leading-7">
-            Swap the dipoles. The closer the match to the{' '}
-            <MathText text={String.raw`$300\,\Omega$`} /> line, the smaller the
-            dashed blue echo. An ideal antenna radiates the rest of the power.
+          <p className="max-w-[60ch] text-pretty text-[15px] leading-6 text-muted-foreground sm:text-base sm:leading-7">
+            Switch between the two dipoles. Matching the antenna to the{' '}
+            <MathText text={String.raw`$300\,\Omega$`} /> line shrinks the
+            dashed blue reflection and sends almost all incident power into
+            radiation.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
@@ -56,11 +57,11 @@ function HomePage() {
           id="units-heading"
           className="font-serif text-[32px] font-semibold tracking-tight sm:text-[38px]"
         >
-          Unit index
+          Units
         </h2>
         <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
-          Shares are averages over the eight finals from June 2023 to June 2026,
-          with every problem worth the same.
+          Exam weights are averages across the eight finals from June 2023 to
+          June 2026.
         </p>
         <ol className="mt-3 border-t border-foreground">
           {units.map((unit) => (
@@ -85,8 +86,7 @@ function HomePage() {
                   <br className="max-md:hidden" /> {unit.weight}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[13px] max-md:col-start-2 md:justify-self-end">
-                  Open unit{' '}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  Open <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </Link>
             </li>

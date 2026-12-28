@@ -219,10 +219,7 @@ function DrillPartCard({
               )}
               {unreadable ? (
                 <p className="mt-2 text-[13.5px] text-cursor" role="alert">
-                  {t(
-                    'That is not a number I can read. Type digits only, with a decimal point if needed.',
-                    'No entenc aquest nombre. Escriu només xifres, amb coma decimal si cal.',
-                  )}
+                  {t('Enter a valid number.', 'Escriu un nombre vàlid.')}
                 </p>
               ) : null}
 
@@ -250,17 +247,14 @@ function DrillPartCard({
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     {t(
-                      'Show solution, no score',
-                      'Mostra la solució sense puntuar',
+                      'Reveal solution (no score)',
+                      'Mostra solució (sense puntuar)',
                     )}
                   </button>
                 </div>
               ) : (
                 <p className="mt-4 text-[13px] text-muted-foreground">
-                  {t(
-                    'Exam mode hides the hints and opens the solution when you check.',
-                    "Mode examen: sense pistes, la solució s'obre en comprovar.",
-                  )}
+                  {t('Exam mode: no hints.', 'Mode examen: sense pistes.')}
                 </p>
               )}
               {mode === 'study' && hintOpen ? (

@@ -123,12 +123,12 @@ function cosHemisphere(locale: Locale): Drill {
     code: 'A1',
     topic: 'pattern',
     title: t(
-      'A beam that fades as the cosine',
-      "Un feix que s'apaga com el cosinus",
+      'Hemispherical cosine pattern and directivity',
+      'Diagrama hemisfèric en cosinus i directivitat',
     ),
     scene: t(
-      'An antenna radiates only upward and less and less toward the horizon. How wide is its beam, and how much does it concentrate the power?',
-      "Una antena radia només cap amunt i cada cop menys cap a l'horitzó. Quina amplada té el feix i quant concentra la potència?",
+      tex`Find the $-3$ dB beamwidth, E and H planes, exact directivity, gain, and beamwidth approximation for $\cos^n\theta$ patterns.`,
+      tex`Troba l'ample de feix a $-3$ dB, els plans E i H, la directivitat exacta, el guany i l'aproximació per a diagrames $\cos^n\theta$.`,
     ),
     source: {
       kind: 'collection',
@@ -189,8 +189,8 @@ function cosHemisphere(locale: Locale): Drill {
           tex`Meitat de potència vol dir $t = \cos\theta = ${n(0.5, 1)}$. El feix té dues vores, una a cada costat de l'eix z.`,
         ),
         why: t(
-          tex`The beamwidth answers a plain question, over what angle does the antenna keep at least half of its best power density. On the polar plot the curve is $t = \cos\theta$, and the half-power circle cuts it where $\cos\theta = ${n(0.5, 1)}$, at $\theta = ${n(beam.upperDeg, 0)}^\circ$ on each side of the z axis. The width is the whole opening between the two marks, $${n(beam.widthDeg, 0)}^\circ$. Stopping at $${n(beam.upperDeg, 0)}^\circ$ gives only the half angle from the axis to one edge.`,
-          tex`L'ample de feix respon una pregunta senzilla, en quin angle l'antena manté almenys la meitat de la seva millor densitat de potència. Al diagrama polar la corba és $t = \cos\theta$, i el cercle de meitat de potència la talla on $\cos\theta = ${n(0.5, 1)}$, a $\theta = ${n(beam.upperDeg, 0)}^\circ$ a cada costat de l'eix z. L'amplada és tota l'obertura entre les dues marques, $${n(beam.widthDeg, 0)}^\circ$. Si et quedes en $${n(beam.upperDeg, 0)}^\circ$ només tens el semiangle, de l'eix fins a una vora.`,
+          tex`On the polar plot, $t = \cos\theta$ crosses the half-power circle ($t = ${n(0.5, 1)}$) at $\theta = ${n(beam.upperDeg, 0)}^\circ$ on each side of the z axis. The $-3$ dB beamwidth is the full angle between both edges, $2 \times ${n(beam.upperDeg, 0)}^\circ = ${n(beam.widthDeg, 0)}^\circ$. Stopping at $${n(beam.upperDeg, 0)}^\circ$ gives only the half-angle from the axis to one edge.`,
+          tex`Al diagrama polar, $t = \cos\theta$ talla el cercle de meitat de potència ($t = ${n(0.5, 1)}$) a $\theta = ${n(beam.upperDeg, 0)}^\circ$ a cada costat de l'eix z. L'ample de feix a $-3$ dB és l'angle sencer entre totes dues vores, $2 \times ${n(beam.upperDeg, 0)}^\circ = ${n(beam.widthDeg, 0)}^\circ$. Quedar-se en $${n(beam.upperDeg, 0)}^\circ$ només dona el semiangle.`,
         ),
         equation: tex`t(\theta) = \cos\theta = \tfrac12 \;\Rightarrow\; \theta_3 = ${n(beam.upperDeg, 0)}^\circ \qquad \Delta\theta_{-3\,\text{dB}} = 2\,\theta_3`,
         result: tex`\Delta\theta^{E}_{-3\,\text{dB}} = \Delta\theta^{H}_{-3\,\text{dB}} = ${n(beam.widthDeg, 0)}^\circ`,
@@ -248,8 +248,8 @@ function cosHemisphere(locale: Locale): Drill {
           tex`Compara la densitat a l'eix z, $A/r^2$, amb la que donaria una font isòtropa amb la mateixa potència total. La potència total és la integral de $\wp\,r^2$ sobre l'hemisferi superior.`,
         ),
         why: t(
-          tex`Directivity compares the antenna with an isotropic source that radiates the same power, and asks how many times denser the power is in the best direction. All the radiated power crosses the sphere, $P_r = \int \wp\,r^2\,d\Omega$, and here that integral is $A\pi$, because the solid angle of the upper hemisphere weighted by $\cos\theta$ is $\pi$ steradians. An isotropic source would spread $A\pi$ over $4\pi r^2$, a density of $A/(4r^2)$, and the antenna puts $A/r^2$ on the z axis, $${n(dMax, 0)}$ times more. Away from the axis the ratio falls with the pattern, $D(\theta) = ${n(dMax, 0)}\cos\theta$. Counting only that the antenna uses half of the sphere would give $D = 2$, which ignores that the power also thins out toward the horizon.`,
-          tex`La directivitat compara l'antena amb una font isòtropa que radia la mateixa potència, i pregunta quantes vegades més densa és la potència en la millor direcció. Tota la potència radiada travessa l'esfera, $P_r = \int \wp\,r^2\,d\Omega$, i aquí la integral val $A\pi$, perquè l'angle sòlid de l'hemisferi superior ponderat per $\cos\theta$ és $\pi$ estereoradians. Una font isòtropa repartiria $A\pi$ sobre $4\pi r^2$, una densitat de $A/(4r^2)$, i l'antena posa $A/r^2$ a l'eix z, $${n(dMax, 0)}$ vegades més. Fora de l'eix la relació baixa amb el diagrama, $D(\theta) = ${n(dMax, 0)}\cos\theta$. Comptar només que l'antena fa servir mitja esfera donaria $D = 2$, i això ignora que la potència també s'aprima cap a l'horitzó.`,
+          tex`Integrating $\wp\,r^2$ over the upper hemisphere gives total radiated power $P_r = A\pi$. An isotropic source with that same power spreads it over $4\pi r^2$, giving $A/(4r^2)$, whereas this antenna puts $A/r^2$ along the z axis: $${n(dMax, 0)}$ times higher. Away from z, $D(\theta) = ${n(dMax, 0)}\cos\theta$. Assuming $D = 2$ just because radiation fills half the sphere misses the $\cos\theta$ taper toward the horizon.`,
+          tex`Integrant $\wp\,r^2$ sobre l'hemisferi superior s'obté la potència total radiada $P_r = A\pi$. Una font isòtropa amb aquesta potència la reparteix sobre $4\pi r^2$, donant $A/(4r^2)$, mentre que aquesta antena posa $A/r^2$ a l'eix z: $${n(dMax, 0)}$ vegades més. Fora de z, $D(\theta) = ${n(dMax, 0)}\cos\theta$. Suposar $D = 2$ només per radiar en mitja esfera oblida la caiguda en $\cos\theta$ cap a l'horitzó.`,
         ),
         equation: tex`D = \frac{\wp_{\max}}{P_r/(4\pi r^2)} = \frac{4\pi}{\int t\,d\Omega} \qquad \int t\,d\Omega = 2\pi\int_0^{\pi/2}\cos\theta\,\sin\theta\,d\theta = \pi`,
         result: tex`D(\theta,\phi) = ${n(dMax, 0)}\cos\theta \qquad D_{\max} = ${n(dMax, 0)} = ${n(toDb(dMax), 2)}\ \text{dB}`,
@@ -269,8 +269,8 @@ function cosHemisphere(locale: Locale): Drill {
           "El guany compta des de la potència que entra a l'antena. La directivitat compta des de la potència que en surt.",
         ),
         why: t(
-          tex`Gain asks the same question as directivity but counts from the power delivered to the antenna instead of the power it radiates. Of every watt delivered, the ohmic losses keep $${n((1 - efficiency) * 100, 0)}\,\%$ as heat and $${n(efficiency * 100, 0)}\,\%$ is radiated, so every direction gets $${n(efficiency, 2)}$ of what $D$ promised. That gives $G = \eta D = ${n(g, 1)}$. Dividing by the efficiency would make a lossy antenna look better than a lossless one.`,
-          tex`El guany fa la mateixa pregunta que la directivitat però compta des de la potència lliurada a l'antena en lloc de la potència que radia. De cada watt lliurat, les pèrdues òhmiques se'n queden el $${n((1 - efficiency) * 100, 0)}\,\%$ en forma de calor i es radia el $${n(efficiency * 100, 0)}\,\%$, de manera que cada direcció rep $${n(efficiency, 2)}$ del que prometia $D$. Això dona $G = \eta D = ${n(g, 1)}$. Dividir per l'eficiència faria que una antena amb pèrdues semblés millor que una sense.`,
+          tex`Gain is referenced to power delivered to the antenna rather than radiated power. Because ohmic losses turn $${n((1 - efficiency) * 100, 0)}\,\%$ of input power into heat, only $${n(efficiency * 100, 0)}\,\%$ radiates, giving $G = \eta D = ${n(g, 1)}$. Dividing by $\eta$ would make a lossy antenna appear stronger than a lossless one.`,
+          tex`El guany es refereix a la potència lliurada a l'antena i no a la radiada. Com que les pèrdues òhmiques converteixen el $${n((1 - efficiency) * 100, 0)}\,\%$ en calor, només es radia el $${n(efficiency * 100, 0)}\,\%$, donant $G = \eta D = ${n(g, 1)}$. Dividir per $\eta$ faria que una antena amb pèrdues semblés millor que una sense.`,
         ),
         equation: tex`G = \eta\,D_{\max} = ${n(efficiency, 2)} \times ${n(dMax, 0)}`,
         result: tex`G = ${n(g, 1)}`,
@@ -402,8 +402,8 @@ function june2026P8(locale: Locale): Drill {
           tex`El pla (X,Y) és $\theta = 90^\circ$. Les dues components del camp són perpendiculars, de manera que els seus quadrats se sumen.`,
         ),
         why: t(
-          tex`A cut answers this question. If I walk around the antenna without leaving one plane, how does the power density change? Power goes with $|\vec E|^2$, and the components along $\hat\theta$ and $\hat\phi$ are perpendicular, so their squares add and $t = \cos^2\theta\cos^2\phi + \sin^2\phi$, whose maximum is already 1. The plane (X,Y) is $\theta = 90^\circ$, where $\cos\theta = 0$ removes the first term and leaves $\sin^2\phi$, two lobes along the y axis. Adding the components before squaring, $(\cos\theta\cos\phi - \sin\phi)^2$, would mix two fields that point in different directions.`,
-          tex`Un tall respon aquesta pregunta. Si dono la volta a l'antena sense sortir d'un pla, com canvia la densitat de potència? La potència va amb $|\vec E|^2$, i les components segons $\hat\theta$ i $\hat\phi$ són perpendiculars, de manera que els seus quadrats se sumen i $t = \cos^2\theta\cos^2\phi + \sin^2\phi$, que ja té màxim 1. El pla (X,Y) és $\theta = 90^\circ$, on $\cos\theta = 0$ elimina el primer terme i deixa $\sin^2\phi$, dos lòbuls segons l'eix y. Sumar les components abans d'elevar al quadrat, $(\cos\theta\cos\phi - \sin\phi)^2$, barrejaria dos camps que apunten en direccions diferents.`,
+          tex`Power density goes with $|\vec E|^2$. Because $\hat\theta$ and $\hat\phi$ are orthogonal, their squared magnitudes add: $t(\theta,\phi) = \cos^2\theta\cos^2\phi + \sin^2\phi$ (already normalized to maximum 1). On the (X,Y) plane ($\theta = 90^\circ$), $\cos\theta = 0$ leaves $t = \sin^2\phi$, two lobes along y. Adding the two components before squaring would mix perpendicular vectors.`,
+          tex`La densitat de potència va amb $|\vec E|^2$. Com que $\hat\theta$ i $\hat\phi$ són ortogonals, els seus quadrats se sumen: $t(\theta,\phi) = \cos^2\theta\cos^2\phi + \sin^2\phi$ (ja normalitzat a màxim 1). Al pla (X,Y) ($\theta = 90^\circ$), $\cos\theta = 0$ deixa $t = \sin^2\phi$, dos lòbuls segons y. Sumar les components abans d'elevar al quadrat barrejaria vectors perpendiculars.`,
         ),
         equation: tex`t(\theta,\phi) = \frac{|\vec E_{rad}|^2}{|\vec E_{rad}|^2_{\max}} = \cos^2\theta\cos^2\phi + \sin^2\phi`,
         result: tex`(X,Y):\ t(\tfrac{\pi}{2},\phi) = \sin^2\phi \qquad (X,Z):\ t(\theta,0) = \cos^2\theta \qquad (Y,Z):\ t(\theta,\tfrac{\pi}{2}) = 1`,
@@ -423,8 +423,8 @@ function june2026P8(locale: Locale): Drill {
           tex`Escriu la densitat de potència màxima a partir de $|E|_{\max} = 6\pi I/r$ i compara-la amb $I^2R_r$ repartida sobre una esfera.`,
         ),
         why: t(
-          tex`Directivity asks how many times denser the power is in the best direction than if the antenna radiated the same power evenly. The numerator comes from the field. The largest rms field is $6\pi I/r$, so $\wp_{\max} = |E|^2/120\pi = 3\pi I^2/(10\,r^2)$. The denominator comes from the circuit. The antenna radiates $P_r = I^2R_r$, which an isotropic source would spread over $4\pi r^2$. The current and the distance cancel and $D = ${n(d, 2)}$. Without the radiation resistance you would have to integrate the pattern over the whole sphere, which gives the same $${n(d, 2)}$ with much more work.`,
-          tex`La directivitat pregunta quantes vegades més densa és la potència en la millor direcció que si l'antena radiés la mateixa potència per igual. El numerador surt del camp. El camp eficaç màxim és $6\pi I/r$, i per tant $\wp_{\max} = |E|^2/120\pi = 3\pi I^2/(10\,r^2)$. El denominador surt del circuit. L'antena radia $P_r = I^2R_r$, que una font isòtropa repartiria sobre $4\pi r^2$. El corrent i la distància es cancel·len i $D = ${n(d, 2)}$. Sense la resistència de radiació caldria integrar el diagrama sobre tota l'esfera, que dona el mateix $${n(d, 2)}$ amb molta més feina.`,
+          tex`The peak rms field is $6\pi I/r$, giving peak power density $\wp_{\max} = |E|^2/(120\pi) = 3\pi I^2/(10\,r^2)$. Total radiated power is $P_r = I^2 R_r$, which spread isotropically over $4\pi r^2$ gives $I^2 R_r/(4\pi r^2)$. Taking their ratio cancels $I^2$ and $r^2$, leaving $D = 12\pi^2/(10 R_r) = ${n(d, 2)}$.`,
+          tex`El camp eficaç màxim és $6\pi I/r$, que dona $\wp_{\max} = |E|^2/(120\pi) = 3\pi I^2/(10\,r^2)$. La potència total radiada és $P_r = I^2 R_r$, que repartida sobre $4\pi r^2$ dona $I^2 R_r/(4\pi r^2)$. El quocient cancel·la $I^2$ i $r^2$, deixant $D = 12\pi^2/(10 R_r) = ${n(d, 2)}$.`,
         ),
         equation: tex`\wp_{\max} = \frac{|\vec E_{rad}|^2_{\max}}{120\pi} = \frac{36\pi^2 I^2}{120\pi\,r^2} = \frac{3\pi I^2}{10\,r^2} \qquad D = \frac{\wp_{\max}}{I^2R_r/(4\pi r^2)} = \frac{12\pi^2}{10\,R_r}`,
         result: tex`D = ${n(d, 2)} = ${n(toDb(d), 2)}\ \text{dB}`,
@@ -960,8 +960,8 @@ function labPolarization(locale: Locale): Drill {
     visual: {
       kind: 'polarization',
       title: t(
-        'Two linear antennas, one turned by α',
-        'Dues antenes lineals, una girada α',
+        tex`Two linear antennas rotated by $\alpha$`,
+        tex`Dues antenes lineals girades $\alpha$`,
       ),
       alphaDeg: 0,
       vMaxMv: vMax,
@@ -1152,8 +1152,8 @@ function labPattern(locale: Locale): Drill {
           tex`L'àrea efectiva i la directivitat estan lligades per $\lambda^2/4\pi$. Comença per la longitud d'ona.`,
         ),
         why: t(
-          tex`Effective area answers the receiving question. If a wave of density $\wp$ arrives, a lossless antenna hands over $\wp\,A_{ef}$ watts, the power that crosses a surface of that size. An antenna that concentrates more when it transmits collects more when it receives, and the two are tied by $A_{ef} = \lambda^2 D/4\pi$. At $${n(frequency / 1e9, 1)}$ GHz the wavelength is $${n(lambda * 100, 3)}$ cm, so $A_{ef} = ${n(aEff * 1e4, 2)}\ \text{cm}^2$. The area goes with $\lambda^2$, so the same directivity at a tenth of the frequency needs an area a hundred times larger.`,
-          tex`L'àrea efectiva respon la pregunta de la recepció. Si arriba una ona de densitat $\wp$, una antena sense pèrdues lliura $\wp\,A_{ef}$ watts, la potència que travessa una superfície d'aquesta mida. Una antena que concentra més quan transmet recull més quan rep, i les dues coses estan lligades per $A_{ef} = \lambda^2 D/4\pi$. A $${n(frequency / 1e9, 1)}$ GHz la longitud d'ona és de $${n(lambda * 100, 3)}$ cm, i per tant $A_{ef} = ${n(aEff * 1e4, 2)}\ \text{cm}^2$. L'àrea va amb $\lambda^2$, de manera que la mateixa directivitat a una desena part de la freqüència necessita una àrea cent vegades més gran.`,
+          tex`A lossless receiving antenna captures $\wp\,A_{ef}$ watts from an incident density $\wp$, with $A_{ef} = \lambda^2 D/(4\pi)$. At $${n(frequency / 1e9, 1)}$ GHz the wavelength is $\lambda = ${n(lambda * 100, 3)}$ cm, giving $A_{ef} = ${n(aEff * 1e4, 2)}\ \text{cm}^2$. Because $A_{ef}$ scales as $\lambda^2$, lowering the frequency by a factor of $10$ at fixed directivity multiplies the effective area by $100$.`,
+          tex`Una antena receptora sense pèrdues capta $\wp\,A_{ef}$ watts d'una densitat incident $\wp$, amb $A_{ef} = \lambda^2 D/(4\pi)$. A $${n(frequency / 1e9, 1)}$ GHz la longitud d'ona és $\lambda = ${n(lambda * 100, 3)}$ cm, i per tant $A_{ef} = ${n(aEff * 1e4, 2)}\ \text{cm}^2$. Com que $A_{ef}$ va amb $\lambda^2$, baixar la freqüència un factor $10$ a directivitat fixa multiplica l'àrea efectiva per $100$.`,
         ),
         equation: tex`\lambda = \frac{c}{f} = \frac{3\times10^{8}}{${n(frequency / 1e9, 1)}\times10^{9}} = ${n(lambda * 100, 3)}\ \text{cm} \qquad A_{ef} = \frac{\lambda^2}{4\pi}\,D`,
         result: tex`A_{ef} = \frac{${n(lambda * 100, 3)}^2}{4\pi} \times ${n(area.directivity, 1)} = ${n(aEff * 1e4, 2)}\ \text{cm}^2`,
@@ -1164,8 +1164,8 @@ function labPattern(locale: Locale): Drill {
     visual: {
       kind: 'beam-area',
       title: t(
-        'The beam as a patch of all directions',
-        'El feix com un pedaç de totes les direccions',
+        'Beam solid angle and directivity',
+        'Angle sòlid del feix i directivitat',
       ),
       widthADeg: widthE,
       widthBDeg: widthH,
@@ -1716,12 +1716,12 @@ function june2026P9(locale: Locale): Drill {
     code: 'A8',
     topic: 'noise',
     title: t(
-      'What 50 dB up front do to the noise',
-      'Què fan 50 dB al davant amb el soroll',
+      'Satellite receiver: 50 dB front-end preamp',
+      'Receptor satèl·lit: preamplificador de 50 dB',
     ),
     scene: t(
-      'A satellite dish feeds a preamplifier, twenty metres of lossy cable and a second amplifier. How much does everything after the preamplifier spoil the signal-to-noise ratio?',
-      'Una parabòlica alimenta un preamplificador, vint metres de cable amb pèrdues i un segon amplificador. Quant espatlla la relació senyal-soroll tot el que ve després del preamplificador?',
+      'Find dish directivity from terminal power and see how a 50 dB preamplifier masks 20 m of lossy cable.',
+      'Troba la directivitat de la parabòlica a partir de la potència en bornes i comprova com un preamplificador de 50 dB emmascara 20 m de cable.',
     ),
     source: {
       kind: 'past-exam',
@@ -1884,8 +1884,8 @@ function june2026P9(locale: Locale): Drill {
           tex`El senyal i $kB$ són els mateixos a totes dues relacions. Només queden dues temperatures, i $T_a$ és a totes dues.`,
         ),
         why: t(
-          tex`$r$ asks how much worse the signal-to-noise ratio is after the whole chain than right after the preamplifier. The signal and the factor $kB$ are the same in both ratios, so only the two system temperatures remain, $r = (T_a + T_{eq\_amp})/(T_a + T_{eq\_pamp}) = ${n(amp.systemAfterK, 2)}/${n(preamp.systemAfterK, 2)} = ${n(r, 4)}$, or $${n(toDb(r), 3)}$ dB. Twenty metres of cable with $${n(cableLossDb, 0)}$ dB of loss cost nothing measurable, because the preamplifier lifted signal and noise together by $${n(preampGainDb, 0)}$ dB before the cable could add its own noise.`,
-          tex`$r$ pregunta quant pitjor és la relació senyal-soroll després de tota la cadena que just després del preamplificador. El senyal i el factor $kB$ són els mateixos a totes dues relacions, de manera que només queden les dues temperatures de sistema, $r = (T_a + T_{eq\_amp})/(T_a + T_{eq\_pamp}) = ${n(amp.systemAfterK, 2)}/${n(preamp.systemAfterK, 2)} = ${n(r, 4)}$, és a dir $${n(toDb(r), 3)}$ dB. Vint metres de cable amb $${n(cableLossDb, 0)}$ dB de pèrdua no costen res que es pugui mesurar, perquè el preamplificador ha aixecat senyal i soroll alhora $${n(preampGainDb, 0)}$ dB abans que el cable hi pogués afegir el seu soroll.`,
+          tex`Both signal power and $kB$ cancel between the two points, leaving the ratio of system temperatures: $r = (T_a + T_{eq\_amp})/(T_a + T_{eq\_pamp}) = ${n(amp.systemAfterK, 2)}/${n(preamp.systemAfterK, 2)} = ${n(r, 4)}$ ($${n(toDb(r), 3)}$ dB). The $${n(cableLossDb, 0)}$ dB cable costs virtually zero S/N because the $${n(preampGainDb, 0)}$ dB preamplifier lifts signal and front-end noise together before the cable adds its own noise.`,
+          tex`Tant la potència de senyal com $kB$ es cancel·len entre els dos punts, deixant el quocient de temperatures de sistema: $r = (T_a + T_{eq\_amp})/(T_a + T_{eq\_pamp}) = ${n(amp.systemAfterK, 2)}/${n(preamp.systemAfterK, 2)} = ${n(r, 4)}$ ($${n(toDb(r), 3)}$ dB). Els $${n(cableLossDb, 0)}$ dB de cable gairebé no costen S/N perquè el preamplificador de $${n(preampGainDb, 0)}$ dB aixeca senyal i soroll inicial abans que el cable hi afegeixi el seu.`,
         ),
         equation: tex`r = \frac{S/[kB\,(T_a + T_{eq\_pamp})]}{S/[kB\,(T_a + T_{eq\_amp})]} = \frac{T_a + T_{eq\_amp}}{T_a + T_{eq\_pamp}} = \frac{${n(ta, 0)} + ${n(chain.equivalentK, 2)}}{${n(ta, 0)} + ${n(preamp.equivalentAfterK, 2)}}`,
         result: tex`r = ${n(r, 4)} = ${n(toDb(r), 3)}\ \text{dB}`,

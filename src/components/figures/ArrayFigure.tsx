@@ -62,7 +62,7 @@ function ArrayFigure({
             detail="cosψ = −δ/(2πd/λ), from the row"
           />
           <Readout
-            label="Directivity, isotropic elements"
+            label="Directivity (isotropic)"
             value={`D = ${fixed(directivity, 2)}`}
             detail={`${fixed(toDb(directivity), 2)} dB`}
           />
@@ -160,7 +160,7 @@ function ArrayFigure({
             textAnchor="middle"
             className="plot-text-xs fill-muted-foreground"
           >
-            the row of elements
+            array elements
           </text>
         </Plot>
       </div>

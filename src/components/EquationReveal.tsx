@@ -35,7 +35,7 @@ function EquationReveal({
           }}
           className="shrink-0 rounded-sm border border-border-strong bg-card px-3 py-2 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {open ? 'Hide the equation' : 'Show the equation'}
+          {open ? 'Hide formula' : 'Show formula'}
         </button>
       </div>
       {open ? (

@@ -29,13 +29,7 @@ function FigureShell({
   className,
 }: FigureShellProps) {
   return (
-    <figure
-      id={id}
-      className={cn(
-        'plate scroll-mt-28 overflow-hidden xl:scroll-mt-16',
-        className,
-      )}
-    >
+    <figure id={id} className={cn('plate overflow-hidden', className)}>
       {title !== undefined || aside !== undefined ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border px-3.5 py-3.5 sm:px-5">
           {title !== undefined ? (

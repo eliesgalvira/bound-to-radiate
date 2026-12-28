@@ -68,12 +68,12 @@ function levelBudget(locale: Locale): Drill {
     code: 'C1',
     topic: 'circuits',
     title: t(
-      'Two cables and an amplifier between them',
-      'Dos cables i un amplificador al mig',
+      'Matched chain: two cables and an amplifier',
+      'Cadena adaptada: dos cables i un amplificador',
     ),
     scene: t(
-      'A signal crosses a cable, an amplifier and another cable. How much comes out, and how much stays behind as heat?',
-      'Un senyal travessa un cable, un amplificador i un altre cable. Quant en surt i quant es queda pel camí en forma de calor?',
+      'Track dBm power levels across two cables and an amplifier, then convert to watts for dissipated heat and rms voltage.',
+      'Segueix els nivells en dBm a través de dos cables i un amplificador, i passa a watts per trobar la calor i la tensió eficaç.',
     ),
     source: {
       kind: 'exam-style',
@@ -239,12 +239,12 @@ function scopeLoad(locale: Locale): Drill {
     code: 'C2',
     topic: 'circuits',
     title: t(
-      'A load read from two scope traces',
-      "Una càrrega llegida amb dues traces d'oscil·loscopi",
+      'Unknown load from oscilloscope traces',
+      "Càrrega desconeguda a partir de l'oscil·loscopi",
     ),
     scene: t(
-      'The voltage on an unknown load is smaller than the generator voltage and comes a little early. What is inside the load?',
-      'La tensió en una càrrega desconeguda és més petita que la del generador i arriba una mica abans. Què hi ha dins de la càrrega?',
+      'Recover an unknown series load and its average power from two scope amplitudes and a time shift.',
+      "Troba una càrrega desconeguda en sèrie i la seva potència mitjana a partir de dues amplituds d'oscil·loscopi i un retard.",
     ),
     source: {
       kind: 'exam-style',
@@ -398,8 +398,8 @@ function scopeLoad(locale: Locale): Drill {
     visual: {
       kind: 'phasor-circuit',
       title: t(
-        'The generator, the load and what is between them',
-        'El generador, la càrrega i el que hi ha entremig',
+        'Phasor diagram and scope trace',
+        'Diagrama fasorial i oscil·loscopi',
       ),
       vg,
       rg,

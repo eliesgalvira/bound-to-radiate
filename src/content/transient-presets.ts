@@ -57,7 +57,7 @@ export const transientPresets: ReadonlyArray<TransientPreset> = [
   aprilSnapshot,
 ]
 
-export const aprilSnapshotQuestion = String.raw`P3.- L’interruptor del circuit de la figura es tanca a l’instant $t=0$. La línia d’impedància característica $Z_0=75\ \Omega$ i $\varepsilon_r=1{,}78$ és ideal i està descarregada per $t<0$. Quin és el corrent a la línia a l’instant $t=220$ ns? quin és el corrent a la línia per $t=\infty$?`
+export const aprilSnapshotQuestion = String.raw`P3.- L'interruptor del circuit de la figura es tanca a l'instant $t=0$. La línia d'impedància característica $Z_0=75\ \Omega$ i $\varepsilon_r=1{,}78$ és ideal i està descarregada per $t<0$. Quin és el corrent a la línia a l'instant $t=220$ ns? Quin és el corrent a la línia per $t=\infty$?`
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
