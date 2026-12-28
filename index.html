@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="ca" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,11 +13,35 @@
         } catch {
           document.documentElement.dataset.theme = 'dark'
         }
+        try {
+          var l = new URLSearchParams(window.location.search).get('lang')
+          document.documentElement.lang = l === 'en' ? 'en' : 'ca'
+        } catch {
+          document.documentElement.lang = 'ca'
+        }
       })()
     </script>
     <meta
       name="description"
-      content="Guide the wave until it breaks free. Interactive lessons on transmission lines, standing waves and radiation."
+      content="Transmission lines, Smith chart matching, waveguides, antennas, and noise"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bound-to-radiate.elies.site/" />
+    <meta property="og:title" content="Bound to Radiate" />
+    <meta
+      property="og:description"
+      content="Transmission lines, Smith chart matching, waveguides, antennas, and noise"
+    />
+    <meta
+      property="og:image"
+      content="https://bound-to-radiate.elies.site/og.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://bound-to-radiate.elies.site/og.png"
     />
     <link
       rel="preload"

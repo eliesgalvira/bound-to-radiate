@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Pause, Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { MathText } from '@/components/MathText.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { cn } from '@/lib/utils.ts'
 
 type SliderControlProps = {
@@ -154,8 +155,9 @@ function PlayButton({
   readonly onToggle: () => void
   readonly label: string
 }) {
+  const { t } = useLocale()
   const Icon = playing ? Pause : Play
-  const action = playing ? 'Pause' : 'Play'
+  const action = playing ? t('Pause', 'Pausa') : t('Play', 'Reprodueix')
   return (
     <button
       type="button"

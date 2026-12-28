@@ -1,6 +1,8 @@
 import { PLANE, planePoint } from '@/components/figures/polar-geometry.ts'
 import type { PlaneMark } from '@/content/problems.ts'
 import { type Complex, complex, polarDeg } from '@/domain/lines/complex.ts'
+import { fixed } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 type PlaneMarksProps = {
   readonly marks: ReadonlyArray<PlaneMark>
@@ -16,6 +18,7 @@ function arcPoints(radius: number, fromDeg: number, toDeg: number) {
 
 /** Step annotations drawn on top of the polar plane. */
 function PlaneMarks({ marks, rhoL }: PlaneMarksProps) {
+  const { locale } = useLocale()
   return (
     <g>
       <defs>
@@ -97,14 +100,14 @@ function PlaneMarks({ marks, rhoL }: PlaneMarksProps) {
                 textAnchor="end"
                 className="plot-text-xs plot-halo fill-total"
               >
-                |1 + ρ| = {(1 + mark.radius).toFixed(1)}
+                |1 + ρ| = {fixed(1 + mark.radius, 1, locale)}
               </text>
               <text
                 x={minus.x + 4}
                 y={minus.y + 18}
                 className="plot-text-xs plot-halo fill-total"
               >
-                |1 + ρ| = {(1 - mark.radius).toFixed(1)}
+                |1 + ρ| = {fixed(1 - mark.radius, 1, locale)}
               </text>
             </g>
           )

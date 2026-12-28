@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { SliderControl } from '@/components/controls.tsx'
 import { EnvelopePlot } from '@/components/figures/EnvelopePlot.tsx'
@@ -11,24 +11,28 @@ import { getDrill } from '@/content/drills.ts'
 import {
   type ProblemStep,
   type WorkedProblem,
-  workedProblems,
+  workedProblemsFor,
 } from '@/content/problems.ts'
 import { solveLine } from '@/domain/lines/sinusoidal.ts'
-import { useDrillSession } from '@/lib/drill-session.ts'
 import { fixed } from '@/lib/format.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { cn } from '@/lib/utils.ts'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
 
 function ExamPage() {
   const { problemId } = useParams()
-  const { locale } = useDrillSession()
+  const { locale } = useLocale()
   if (problemId === undefined) {
     return <DrillHub />
   }
-  const problem = workedProblems.find((p) => p.id === problemId)
+  const problems = workedProblemsFor(locale)
+  const problem = problems.find((p) => p.id === problemId)
   if (problem !== undefined) {
     // A new problem starts at its first step.
-    return <ProblemView key={problem.id} problem={problem} />
+    return (
+      <ProblemView key={problem.id} problem={problem} problems={problems} />
+    )
   }
   const drill = getDrill(problemId, locale)
   if (drill === undefined) {
@@ -37,7 +41,14 @@ function ExamPage() {
   return <DrillView key={drill.id} drill={drill} />
 }
 
-function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
+function ProblemView({
+  problem,
+  problems,
+}: {
+  readonly problem: WorkedProblem
+  readonly problems: ReadonlyArray<WorkedProblem>
+}) {
+  const { locale, t } = useLocale()
   const [stepIndex, setStepIndex] = useState(0)
   const step = problem.steps[stepIndex] ?? problem.steps[0]
   const [probe, setProbe] = useState<{ step: number; wl: number } | null>(null)
@@ -57,8 +68,11 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
           <p className="font-mono text-[11.5px] uppercase tracking-[0.09em] text-muted-foreground">
             {problem.exam}
           </p>
-          <nav aria-label="Worked problems" className="flex flex-wrap gap-2">
-            {workedProblems.map((p) => (
+          <nav
+            aria-label={t('Worked problems', 'Problemes resolts')}
+            className="flex flex-wrap gap-2"
+          >
+            {problems.map((p) => (
               <Link
                 key={p.id}
                 to={`/exams/${p.id}`}
@@ -70,7 +84,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
                     : 'border-border-strong hover:border-foreground',
                 )}
               >
-                {p.exam.split(', problems')[0]}
+                {p.shortExam}
               </Link>
             ))}
           </nav>
@@ -82,23 +96,26 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
 
       {/* The statement stays in view while the steps change. */}
       <section
-        aria-label="Statement"
+        aria-label={t('Statement', 'Enunciat')}
         className="z-10 -mx-4 mt-5 sm:sticky sm:top-14 border-y border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-sm sm:border sm:bg-card/95 sm:px-5"
       >
         <p className="text-[15px] leading-7">
           <MathText text={`$${problem.givens}$`} />
         </p>
         {step.answers !== undefined ? (
-          <p lang="ca" className="mt-1 text-[15px] leading-6">
+          <p
+            lang={problem.statementLang}
+            className="mt-1 text-[15px] leading-6"
+          >
             <MathText text={problem.statement[step.answers] ?? ''} />
           </p>
         ) : null}
         <details className="mt-1">
           <summary className="cursor-pointer text-[13px] text-muted-foreground hover:text-foreground">
-            Full statement
+            {t('Full statement', 'Enunciat complet')}
           </summary>
           <p
-            lang="ca"
+            lang={problem.statementLang}
             className="mt-2 max-h-[30svh] overflow-y-auto text-[15px] leading-6"
           >
             {problem.statement.map((sentence, index) => (
@@ -123,7 +140,10 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
               htmlFor="exam-step"
               className="font-mono text-xs font-medium uppercase tracking-wider text-incident-ink"
             >
-              Step {stepIndex + 1} of {problem.steps.length}
+              {t(
+                `Step ${String(stepIndex + 1)} of ${String(problem.steps.length)}`,
+                `Pas ${String(stepIndex + 1)} de ${String(problem.steps.length)}`,
+              )}
             </label>
             <select
               id="exam-step"
@@ -149,7 +169,8 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
               onClick={() => setStepIndex(stepIndex - 1)}
               className="inline-flex items-center gap-2 rounded-sm border border-border-strong px-3 py-2 text-sm enabled:hover:border-foreground disabled:opacity-40 focus-visible:outline-ring"
             >
-              <ArrowLeft className="size-4" aria-hidden="true" /> Previous
+              <ArrowLeft className="size-4" aria-hidden="true" />{' '}
+              {t('Previous', 'Anterior')}
             </button>
             <button
               type="button"
@@ -157,12 +178,13 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
               onClick={() => setStepIndex(stepIndex + 1)}
               className="inline-flex items-center gap-2 rounded-sm bg-foreground px-3 py-2 text-sm text-card enabled:hover:bg-foreground/90 disabled:opacity-40 focus-visible:outline-ring"
             >
-              Next step <ArrowRight className="size-4" aria-hidden="true" />
+              {t('Next step', 'Pas següent')}{' '}
+              <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
         <div
-          key={step.title}
+          key={stepIndex}
           className="border-b border-border px-4 py-4 sm:px-5"
         >
           <p
@@ -177,7 +199,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
           <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
               <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-                Polar ρ-plane
+                {t('Polar ρ-plane', 'Pla polar ρ')}
               </p>
               <div className="mx-auto max-w-[460px]">
                 <PolarPlane
@@ -196,7 +218,10 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
             </div>
             <div className="p-3 sm:p-4">
               <p className="mb-1 font-mono text-[12px] text-muted-foreground">
-                Voltage along the line, |V(z)|
+                {t(
+                  'Voltage along the line, |V(z)|',
+                  'Tensió al llarg de la línia, |V(z)|',
+                )}
               </p>
               <EnvelopePlot
                 solution={solution}
@@ -204,21 +229,27 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
                 onProbeChange={(wl) => {
                   setProbe({ step: stepIndex, wl })
                 }}
-                unit={problem.circuit.amplitude === 'rms' ? 'V rms' : 'V peak'}
+                unit={
+                  problem.circuit.amplitude === 'rms'
+                    ? t('V rms', 'V ef.')
+                    : t('V peak', 'V pic')
+                }
                 generatorLabel={problem.generatorLabel}
-                loadLabel="load, z = 0"
+                loadLabel={t('load, z = 0', 'càrrega, z = 0')}
               />
             </div>
           </div>
           <div className="border-t border-border bg-muted/75 px-4 py-3 sm:px-5">
             <div>
               <SliderControl
-                label="Probe position $z$"
+                label={t('Probe position $z$', 'Posició de la sonda $z$')}
                 value={probeWl}
                 min={0}
                 max={problem.circuit.lengthWl}
                 step={0.0025}
-                display={probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
+                display={
+                  probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3, locale)}λ`
+                }
                 onChange={(wl) => {
                   setProbe({ step: stepIndex, wl })
                 }}
@@ -232,6 +263,7 @@ function ProblemView({ problem }: { readonly problem: WorkedProblem }) {
 }
 
 function Calculation({ step }: { readonly step: ProblemStep }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -241,7 +273,9 @@ function Calculation({ step }: { readonly step: ProblemStep }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {open ? 'Hide calculation' : 'Show calculation and answer'}
+        {open
+          ? t('Hide calculation', 'Amaga el càlcul')
+          : t('Show calculation and answer', 'Mostra el càlcul i la resposta')}
       </button>
       {open && (
         <>

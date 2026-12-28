@@ -1,19 +1,31 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { Locale } from '@/content/drill-types.ts'
 import {
   DrillSessionContext,
   type DrillMode,
   type PartOutcome,
 } from '@/lib/drill-session.ts'
+import { localizedPath, useLocale } from '@/lib/locale-context.ts'
 
-/** Holds the drill language, the mode and every answer of this session. */
+/** Holds the drill mode and every answer of this session, backed by the global URL locale. */
 function DrillSessionProvider({ children }: { readonly children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('ca')
+  const { locale } = useLocale()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [mode, setMode] = useState<DrillMode>('study')
   const [outcomes, setOutcomes] = useState<
     Readonly<Record<string, PartOutcome>>
   >({})
   const [resets, setResets] = useState(0)
+
+  const setLocale = useCallback(
+    (next: Locale) => {
+      navigate(localizedPath(location, next), { replace: true })
+    },
+    [location, navigate],
+  )
+
   const value = useMemo(
     () => ({
       locale,
@@ -37,7 +49,7 @@ function DrillSessionProvider({ children }: { readonly children: ReactNode }) {
       },
       resets,
     }),
-    [locale, mode, outcomes, resets],
+    [locale, setLocale, mode, outcomes, resets],
   )
   return (
     <DrillSessionContext.Provider value={value}>

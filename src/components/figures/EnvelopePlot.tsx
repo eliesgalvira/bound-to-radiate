@@ -12,6 +12,7 @@ import {
   pointAt,
 } from '@/domain/lines/sinusoidal.ts'
 import { fixed, sig } from '@/lib/format.ts'
+import { useLocale, type Locale } from '@/lib/locale-context.ts'
 import { useNarrow } from '@/lib/use-narrow.ts'
 
 const TOP = 70
@@ -30,7 +31,7 @@ type EnvelopePlotProps = {
 }
 
 /** A wavelength fraction as a label: −λ/4, −3λ/2, −0.35λ. */
-function wavelengthLabel(dWl: number) {
+function wavelengthLabel(dWl: number, locale: Locale) {
   if (Math.abs(dWl) < 1e-9) {
     return '0'
   }
@@ -42,7 +43,7 @@ function wavelengthLabel(dWl: number) {
     const top = num === 1 ? 'λ' : `${String(num)}λ`
     return den === 1 ? `−${top}` : `−${top}/${String(den)}`
   }
-  return `−${fixed(dWl, 2)}λ`
+  return `−${fixed(dWl, 2, locale)}λ`
 }
 
 function EnvelopePlot({
@@ -54,11 +55,12 @@ function EnvelopePlot({
   generatorLabel,
   loadLabel,
 }: EnvelopePlotProps) {
+  const { locale, t } = useLocale()
   // Phones get a narrower viewBox, so the labels keep room at the same size.
   const narrow = useNarrow()
   const W = narrow ? 430 : 640
   const H = narrow ? 420 : 386
-  const PAD_L = narrow ? 46 : 48
+  const PAD_L = narrow ? 54 : 48
   const PAD_R = narrow ? 88 : 108
   const lengthWl = Math.max(solution.circuit.lengthWl, 1e-6)
   const samples = Math.max(120, Math.ceil(lengthWl * 240))
@@ -170,7 +172,10 @@ function EnvelopePlot({
     <Plot
       viewW={W}
       viewH={H}
-      ariaLabel="Voltage amplitude along the line, from the generator on the left to the load on the right"
+      ariaLabel={t(
+        'Voltage amplitude along the line, from the generator on the left to the load on the right',
+        "Amplitud de tensió al llarg de la línia, del generador a l'esquerra fins a la càrrega a la dreta",
+      )}
       {...(interactive
         ? {
             onPointer: (x: number, _y: number, phase: 'start' | 'move') => {
@@ -201,7 +206,7 @@ function EnvelopePlot({
             textAnchor="end"
             className="plot-text-xs fill-muted-foreground"
           >
-            {sig(v, 2)}
+            {sig(v, 2, locale)}
           </text>
         </g>
       ))}
@@ -230,7 +235,7 @@ function EnvelopePlot({
               textAnchor="middle"
               className="plot-text-xs fill-muted-foreground"
             >
-              {wavelengthLabel(d)}
+              {wavelengthLabel(d, locale)}
             </text>
           </g>
         ))}
@@ -288,7 +293,7 @@ function EnvelopePlot({
             cls: 'fill-incident-ink',
             text: (
               <>
-                |V<Sup>+</Sup>|{narrow ? '' : ' incident'}
+                |V<Sup>+</Sup>|{narrow ? '' : t(' incident', ' incident')}
               </>
             ),
           },
@@ -298,7 +303,7 @@ function EnvelopePlot({
             cls: 'fill-reflected',
             text: (
               <>
-                |V<Sup>−</Sup>|{narrow ? '' : ' reflected'}
+                |V<Sup>−</Sup>|{narrow ? '' : t(' reflected', ' reflectida')}
               </>
             ),
           },
@@ -335,10 +340,20 @@ function EnvelopePlot({
       })()}
 
       {hasRipple && maxA !== undefined && maxB !== undefined
-        ? bracket(maxA, maxB, 24, narrow ? 'λ/2' : 'λ/2 between peaks')
+        ? bracket(
+            maxA,
+            maxB,
+            24,
+            narrow ? 'λ/2' : t('λ/2 between peaks', 'λ/2 entre màxims'),
+          )
         : null}
       {hasRipple && maxA !== undefined && minAfter !== undefined
-        ? bracket(maxA, minAfter, 50, narrow ? 'λ/4' : 'λ/4 to dip')
+        ? bracket(
+            maxA,
+            minAfter,
+            50,
+            narrow ? 'λ/4' : t('λ/4 to dip', 'λ/4 fins al mínim'),
+          )
         : null}
 
       {/* The probe, which the student drags. */}
@@ -363,7 +378,7 @@ function EnvelopePlot({
         textAnchor={probeX > W / 2 ? 'end' : 'start'}
         className="plot-text plot-halo fill-total font-medium"
       >
-        |V| = {sig(abs(probe.v), 3)} V
+        |V| = {sig(abs(probe.v), 3, locale)} V
       </text>
 
       {/* The circuit: generator at z = −ℓ, load at z = 0. */}
@@ -425,7 +440,7 @@ function EnvelopePlot({
         textAnchor="middle"
         className="plot-text-xs plot-halo fill-cursor"
       >
-        z = {probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3)}λ`}
+        z = {probeWl < 1e-9 ? '0' : `−${fixed(probeWl, 3, locale)}λ`}
       </text>
       <text
         x={(xOf(lengthWl) + xOf(0)) / 2}
@@ -435,7 +450,7 @@ function EnvelopePlot({
       >
         <tspan>Z</tspan>
         <Sub>0</Sub>
-        <tspan> = {fixed(solution.circuit.z0, 0)} Ω</tspan>
+        <tspan> = {fixed(solution.circuit.z0, 0, locale)} Ω</tspan>
       </text>
     </Plot>
   )

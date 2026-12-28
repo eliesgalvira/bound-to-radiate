@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom'
 import { ProseSection } from '@/components/LessonLayout.tsx'
 import { MathText } from '@/components/MathText.tsx'
 import type { DrillTopic } from '@/content/drill-types.ts'
 import { getDrills } from '@/content/drills.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 
 type Props = {
   readonly id: string
@@ -37,18 +38,29 @@ function Notes({
 
 /** What the final asks, what its formula sheet gives, and the practice. */
 function ExamNotes({ id, asked, given, missing, traps, topics }: Props) {
-  const drills = getDrills('en').filter((drill) => topics.includes(drill.topic))
+  const { locale, t } = useLocale()
+  const drills = getDrills(locale).filter((drill) =>
+    topics.includes(drill.topic),
+  )
   return (
-    <ProseSection id={id} title="Exam reference">
+    <ProseSection id={id} title={t('Exam reference', "Referència d'examen")}>
       <p>
         <MathText text={asked} />
       </p>
       <div className="space-y-7 text-[16px] leading-7">
-        <Notes title="On the formula sheet" items={given} />
-        <Notes title="Not on the sheet" items={missing} />
-        <Notes title="Common mistakes" items={traps} />
+        <Notes
+          title={t('On the formula sheet', 'Al formulari')}
+          items={given}
+        />
+        <Notes
+          title={t('Not on the sheet', 'Fora del formulari')}
+          items={missing}
+        />
+        <Notes title={t('Common mistakes', 'Errors freqüents')} items={traps} />
         <div>
-          <h3 className="font-serif text-xl font-semibold">Practice</h3>
+          <h3 className="font-serif text-xl font-semibold">
+            {t('Practice', 'Pràctica')}
+          </h3>
           <ul className="mt-2 divide-y divide-border border-y border-border">
             {drills.map((drill) => (
               <li key={drill.id}>

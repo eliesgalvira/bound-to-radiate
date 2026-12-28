@@ -91,10 +91,7 @@ function DrillPartCard({
       return
     }
     setUnreadable(false)
-    const answer =
-      part.check.kind === 'choice'
-        ? (part.check.options[Number(input)] ?? input)
-        : input
+    const answer = input
     record(key, { status: verdict, answer })
   }
 
@@ -280,7 +277,14 @@ function DrillPartCard({
                   <span className="font-normal text-foreground">
                     {t('Your answer:', 'La teva resposta:')}{' '}
                     <span className="font-mono">
-                      <MathText text={outcome.answer} />
+                      <MathText
+                        text={
+                          part.check.kind === 'choice'
+                            ? (part.check.options[Number(outcome.answer)] ??
+                              outcome.answer)
+                            : outcome.answer
+                        }
+                      />
                     </span>
                   </span>
                 </p>

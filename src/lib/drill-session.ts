@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { DrillCheck, Locale } from '@/content/drill-types.ts'
+import { translator } from '@/lib/locale-context.ts'
 
 export type DrillMode = 'study' | 'exam'
 
@@ -37,9 +38,7 @@ export const DrillSessionContext = createContext<DrillSessionValue>({
   resets: 0,
 })
 
-export function translator(locale: Locale) {
-  return (en: string, ca: string) => (locale === 'en' ? en : ca)
-}
+export { translator }
 
 /** Session state plus the drill language, with `t(en, ca)`. */
 export function useDrillSession() {

@@ -13,8 +13,8 @@ import { loadFromPolarDrag } from '@/components/figures/polar-geometry.ts'
 import { PolarPlane } from '@/components/figures/PolarPlane.tsx'
 import {
   defaultLineState,
+  linePresetsFor,
   type LineState,
-  linePresets,
   matchesPreset,
 } from '@/content/line-presets.ts'
 import { abs, complex } from '@/domain/lines/complex.ts'
@@ -26,8 +26,11 @@ import {
   solveLine,
 } from '@/domain/lines/sinusoidal.ts'
 import { fixed, polarText, rectangular, si, sig } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
+  const { locale, t } = useLocale()
+  const presets = linePresetsFor(locale)
   const [state, setState] = useState(initial)
   const [playing, setPlaying] = useState(false)
   const frame = useRef(0)
@@ -42,10 +45,10 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       '(prefers-reduced-motion: reduce)',
     ).matches
     const step = (now: number) => {
-      const t = reduced ? 1 : Math.max(0, Math.min(1, (now - start) / 650))
-      const probeWl = t === 1 ? destination : from + (destination - from) * t
+      const u = reduced ? 1 : Math.max(0, Math.min(1, (now - start) / 650))
+      const probeWl = u === 1 ? destination : from + (destination - from) * u
       setState((current) => ({ ...current, probeWl }))
-      if (t < 1) frame.current = requestAnimationFrame(step)
+      if (u < 1) frame.current = requestAnimationFrame(step)
     }
     step(start)
   }
@@ -73,9 +76,12 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
     [state, rg, alphaPerWl],
   )
   const probe = pointAt(solution, state.probeWl)
-  const activePreset = linePresets.find((p) => matchesPreset(state, p))
-  const unit = state.amplitude === 'rms' ? 'V rms' : 'V peak'
-  const turned = fixed(720 * state.probeWl, 0)
+  const activePreset = presets.find((p) => matchesPreset(state, p))
+  const unit =
+    state.amplitude === 'rms' ? t('V rms', 'V ef.') : t('V peak', 'V pic')
+  const amplitudeLabel =
+    state.amplitude === 'rms' ? t('rms', 'eficaç') : t('peak', 'pic')
+  const turned = fixed(720 * state.probeWl, 0, locale)
 
   const { maxima, minima } = extremaPositions(solution.rhoL, state.lengthWl)
   const peak = maxima[0]
@@ -85,39 +91,57 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
   const ratio = abs(probe.v) / abs(probe.vPlus)
   const observation = matched
     ? alphaPerWl > 0
-      ? 'Matched: no reflection (attenuates along line)'
-      : 'Matched: flat envelope'
+      ? t(
+          'Matched: no reflection (attenuates along line)',
+          "Adaptada: sense reflexió (s'atenua al llarg de la línia)",
+        )
+      : t('Matched: flat envelope', 'Adaptada: envolupant plana')
     : aligned
       ? probe.rho.re > 0
-        ? 'In phase: amplitudes add'
-        : 'Opposite phase: amplitudes subtract'
-      : String.raw`Envelope $= |V^+|\,|1 + \rho|$`
+        ? t('In phase: amplitudes add', 'En fase: les amplituds se sumen')
+        : t(
+            'Opposite phase: amplitudes subtract',
+            'En contrafase: les amplituds es resten',
+          )
+      : t(
+          String.raw`Envelope $= |V^+|\,|1 + \rho|$`,
+          String.raw`Envolupant $= |V^+|\,|1 + \rho|$`,
+        )
+
   const readouts = (
     <>
       <Readout
-        label="Load"
+        label={t('Load', 'Càrrega')}
         value={
           <>
-            ρ<sub>L</sub> = {polarText(solution.rhoL)}
+            ρ<sub>L</sub> = {polarText(solution.rhoL, 3, 1, locale)}
           </>
         }
         detail={
           <>
-            Z<sub>L</sub> = {rectangular(complex(state.rl, state.xl))} Ω
+            Z<sub>L</sub> ={' '}
+            {rectangular(complex(state.rl, state.xl), 2, locale)} Ω
           </>
         }
       />
       <Readout
-        label={alphaPerWl > 0 ? 'ROE at load' : 'Standing-wave ratio'}
-        value={<>ROE = {sig(solution.vswrLoad, 4)}</>}
+        label={
+          alphaPerWl > 0
+            ? t('ROE at load', 'ROE a la càrrega')
+            : t('Standing-wave ratio', "Relació d'ona estacionària")
+        }
+        value={<>ROE = {sig(solution.vswrLoad, 4, locale)}</>}
         detail={
           <>
             {alphaPerWl > 0 ? (
-              <>input ROE = {sig(solution.vswrIn, 4)}</>
+              <>
+                {t('input ROE', "ROE d'entrada")} ={' '}
+                {sig(solution.vswrIn, 4, locale)}
+              </>
             ) : (
               <>
-                Z<sub>max</sub> = {sig(solution.zMax, 4)} Ω, Z<sub>min</sub> ={' '}
-                {sig(solution.zMin, 4)} Ω
+                Z<sub>max</sub> = {sig(solution.zMax, 4, locale)} Ω, Z
+                <sub>min</sub> = {sig(solution.zMin, 4, locale)} Ω
               </>
             )}
           </>
@@ -126,68 +150,76 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       <Readout
         label={
           state.probeWl === 0
-            ? 'Probe at load'
-            : `Probe at z = −${fixed(state.probeWl, 3)}λ`
+            ? t('Probe at load', 'Sonda a la càrrega')
+            : t(
+                `Probe at z = −${fixed(state.probeWl, 3, locale)}λ`,
+                `Sonda a z = −${fixed(state.probeWl, 3, locale)}λ`,
+              )
         }
-        value={<>ρ(z) = {polarText(probe.rho)}</>}
+        value={<>ρ(z) = {polarText(probe.rho, 3, 1, locale)}</>}
         detail={
           <>
             {matched ? null : (
               <>
-                {turned}° clockwise from ρ<sub>L</sub>
+                {turned}° {t('clockwise from', 'horari des de')} ρ<sub>L</sub>
               </>
             )}
-            <span className="block">Z = {rectangular(probe.z)} Ω</span>
+            <span className="block">
+              Z = {rectangular(probe.z, 2, locale)} Ω
+            </span>
           </>
         }
       />
       <Readout
-        label="Input"
+        label={t('Input', 'Entrada')}
         value={
           <>
-            Z<sub>e</sub> = {rectangular(solution.zIn)} Ω
+            Z<sub>e</sub> = {rectangular(solution.zIn, 2, locale)} Ω
           </>
         }
         detail={
           <>
-            ρ<sub>e</sub> = {polarText(solution.rhoE)}
+            ρ<sub>e</sub> = {polarText(solution.rhoE, 3, 1, locale)}
             {alphaPerWl > 0 ? (
               <>
                 , e<sup>−2αℓ</sup> ={' '}
-                {fixed(Math.exp(-2 * alphaPerWl * state.lengthWl), 4)}
+                {fixed(Math.exp(-2 * alphaPerWl * state.lengthWl), 4, locale)}
               </>
             ) : null}
           </>
         }
       />
       <Readout
-        label="Input incident wave"
+        label={t('Input incident wave', "Ona incident a l'entrada")}
         value={
           <>
             V<sub>e</sub>
-            <sup>+</sup> = {polarText(solution.vePlus, 3, 1)} V
+            <sup>+</sup> = {polarText(solution.vePlus, 3, 1, locale)} V
           </>
         }
         detail={
           <>
-            first pass {polarText(solution.singlePassVePlus, 3, 1)} V ×{' '}
-            {polarText(solution.bounceFactor, 3, 1)}
+            {t('first pass', 'primer pas')}{' '}
+            {polarText(solution.singlePassVePlus, 3, 1, locale)} V ×{' '}
+            {polarText(solution.bounceFactor, 3, 1, locale)}
           </>
         }
       />
       <Readout
-        label={`Power (${state.amplitude})`}
+        label={t(`Power (${amplitudeLabel})`, `Potència (${amplitudeLabel})`)}
         value={
           <>
-            P<sub>L</sub> = {si(solution.power.load, 'W')}
+            P<sub>L</sub> = {si(solution.power.load, 'W', 4, locale)}
           </>
         }
         detail={
           <>
-            P<sup>+</sup> = {si(solution.power.incidentIn, 'W')}, P<sup>−</sup>{' '}
-            = {si(solution.power.reflectedIn, 'W')}
+            P<sup>+</sup> = {si(solution.power.incidentIn, 'W', 4, locale)}, P
+            <sup>−</sup> = {si(solution.power.reflectedIn, 'W', 4, locale)}
             {solution.power.line > 1e-9 ? (
-              <>, line {si(solution.power.line, 'W')}</>
+              <>
+                , {t('line', 'línia')} {si(solution.power.line, 'W', 4, locale)}
+              </>
             ) : null}
           </>
         }
@@ -199,9 +231,9 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-          Exam presets
+          {t('Exam presets', "Casos d'examen")}
         </span>
-        {linePresets.map((preset) => (
+        {presets.map((preset) => (
           <Chip
             key={preset.id}
             active={activePreset?.id === preset.id}
@@ -222,67 +254,69 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       ) : null}
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <SliderControl
-          label="Load $R_L$"
+          label={t('Load $R_L$', 'Resistència $R_L$')}
           value={state.rl}
           min={0}
           max={Math.max(300, Math.ceil(state.rl))}
           step={0.5}
-          display={`${fixed(state.rl, 1)} Ω`}
+          display={`${fixed(state.rl, 1, locale)} Ω`}
           onChange={(rl) => {
             set({ rl })
           }}
         />
         <SliderControl
-          label="Load $X_L$"
+          label={t('Load $X_L$', 'Reactància $X_L$')}
           value={state.xl}
           min={Math.min(-200, Math.floor(state.xl))}
           max={Math.max(200, Math.ceil(state.xl))}
           step={0.5}
-          display={`${fixed(state.xl, 1)} Ω`}
+          display={`${fixed(state.xl, 1, locale)} Ω`}
           onChange={(xl) => {
             set({ xl })
           }}
         />
         <SliderControl
-          label="Length $\ell$"
+          label={t('Length $\\ell$', 'Longitud $\\ell$')}
           value={state.lengthWl}
           min={0.05}
           max={2}
           step={0.005}
-          display={`${fixed(state.lengthWl, 3)}λ`}
+          display={`${fixed(state.lengthWl, 3, locale)}λ`}
           onChange={(lengthWl) => {
             set({ lengthWl })
           }}
         />
         <SliderControl
-          label="Probe $z$"
+          label={t('Probe $z$', 'Sonda $z$')}
           value={state.probeWl}
           min={0}
           max={state.lengthWl}
           step={0.0025}
-          display={state.probeWl === 0 ? '0' : `−${fixed(state.probeWl, 3)}λ`}
+          display={
+            state.probeWl === 0 ? '0' : `−${fixed(state.probeWl, 3, locale)}λ`
+          }
           onChange={(probeWl) => {
             set({ probeWl })
           }}
         />
         <SliderControl
-          label="Attenuation $\alpha$"
+          label={t('Attenuation $\\alpha$', 'Atenuació $\\alpha$')}
           value={state.lossDbPerWl}
           min={0}
           max={1.5}
           step={0.01}
-          display={`${fixed(state.lossDbPerWl, 2)} dB/λ`}
+          display={`${fixed(state.lossDbPerWl, 2, locale)} dB/λ`}
           onChange={(lossDbPerWl) => {
             set({ lossDbPerWl })
           }}
         />
         <SliderControl
-          label="Source $R_g$"
+          label={t('Source $R_g$', 'Generador $R_g$')}
           value={rg}
           min={5}
           max={300}
           step={1}
-          display={`${fixed(rg, 0)} Ω`}
+          display={`${fixed(rg, 0, locale)} Ω`}
           disabled={state.generator === 'canonical'}
           onChange={(value) => {
             set({ rg: value })
@@ -291,18 +325,21 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Segmented
-          label="Generator"
+          label={t('Generator', 'Generador')}
           value={state.generator}
           options={[
-            { value: 'canonical', label: 'Canonical (Rg = Z0)' },
-            { value: 'custom', label: 'Custom Rg' },
+            {
+              value: 'canonical',
+              label: t('Canonical (Rg = Z0)', 'Canònic (Rg = Z0)'),
+            },
+            { value: 'custom', label: t('Custom Rg', 'Rg lliure') },
           ]}
           onChange={(generator) => {
             set({ generator })
           }}
         />
         <Segmented
-          label="Characteristic impedance"
+          label={t('Characteristic impedance', 'Impedància característica')}
           value={String(state.z0)}
           options={[
             { value: '50', label: '50 Ω' },
@@ -322,18 +359,18 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
           }}
         />
         <Segmented
-          label="Phasor amplitude"
+          label={t('Phasor amplitude', 'Amplitud del fasor')}
           value={state.amplitude}
           options={[
-            { value: 'rms', label: 'rms' },
-            { value: 'peak', label: 'peak' },
+            { value: 'rms', label: t('rms', 'eficaç') },
+            { value: 'peak', label: t('peak', 'pic') },
           ]}
           onChange={(amplitude) => {
             set({ amplitude })
           }}
         />
         <span className="font-mono text-[13px] text-muted-foreground">
-          V<sub>g</sub> = {polarText(state.vg, 2, 0)} V
+          V<sub>g</sub> = {polarText(state.vg, 2, 0, locale)} V
         </span>
       </div>
     </div>
@@ -342,7 +379,10 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
   return (
     <FigureShell
       id="workbench"
-      title={String.raw`Polar $\rho$-plane and voltage envelope`}
+      title={t(
+        String.raw`Polar $\rho$-plane and voltage envelope`,
+        String.raw`Pla polar $\rho$ i envolupant de tensió`,
+      )}
       number="03"
       aside={
         <div className="flex flex-wrap items-center gap-2 max-[370px]:gap-1 max-[370px]:[&>button]:px-2">
@@ -353,7 +393,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
                   active={Math.abs(state.probeWl - peak) < 1e-6}
                   onClick={() => walkTo(peak)}
                 >
-                  Peak
+                  {t('Peak', 'Màxim')}
                 </Chip>
               ) : null}
               {dip !== undefined ? (
@@ -361,23 +401,23 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
                   active={Math.abs(state.probeWl - dip) < 1e-6}
                   onClick={() => walkTo(dip)}
                 >
-                  Dip
+                  {t('Dip', 'Mínim')}
                 </Chip>
               ) : null}
             </>
           ) : (
             <Chip active={false} onClick={() => set({ lossDbPerWl: 0 })}>
-              Remove loss
+              {t('Remove loss', 'Sense pèrdues')}
             </Chip>
           )}
           <Chip active={matched} onClick={() => set({ rl: state.z0, xl: 0 })}>
-            Match load
+            {t('Match load', 'Adapta càrrega')}
           </Chip>
           <button
             type="button"
             className="grid size-9 place-items-center rounded-sm hover:bg-muted focus-visible:outline-ring"
-            aria-label="Reset line"
-            title="Reset line"
+            aria-label={t('Reset line', 'Reinicia la línia')}
+            title={t('Reset line', 'Reinicia la línia')}
             onClick={() => {
               stop()
               setState(defaultLineState)
@@ -387,7 +427,7 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
             <RotateCcw className="size-4" aria-hidden="true" />
           </button>
           <PlayButton
-            label="wave"
+            label={t('wave', 'ona')}
             playing={playing}
             onToggle={() => setPlaying(!playing)}
           />
@@ -399,8 +439,10 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
       <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="border-b border-border p-3 sm:p-4 lg:border-b-0 lg:border-r">
           <p className="mb-1 text-[13px] text-muted-foreground">
-            <span className="font-medium text-foreground">Polar ρ-plane</span>{' '}
-            (drag load)
+            <span className="font-medium text-foreground">
+              {t('Polar ρ-plane', 'Pla polar ρ')}
+            </span>{' '}
+            {t('(drag load)', '(arrossega la càrrega)')}
           </p>
           <div className="mx-auto max-w-[460px]">
             <PolarPlane
@@ -420,9 +462,11 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         <div className="p-3 sm:p-4">
           <p className="mb-1 text-[13px] text-muted-foreground">
             <span className="font-medium text-foreground">
-              {playing ? `Wave (${state.amplitude})` : 'Voltage envelope'}
+              {playing
+                ? t(`Wave (${amplitudeLabel})`, `Ona (${amplitudeLabel})`)
+                : t('Voltage envelope', 'Envolupant de tensió')}
             </span>{' '}
-            (drag probe)
+            {t('(drag probe)', '(arrossega la sonda)')}
           </p>
           <EnvelopePlot
             solution={solution}
@@ -432,8 +476,11 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
             }}
             playing={playing}
             unit={unit}
-            generatorLabel={`generator, Rg = ${fixed(rg, 0)} Ω`}
-            loadLabel="load, z = 0"
+            generatorLabel={t(
+              `generator, Rg = ${fixed(rg, 0, locale)} Ω`,
+              `generador, Rg = ${fixed(rg, 0, locale)} Ω`,
+            )}
+            loadLabel={t('load, z = 0', 'càrrega, z = 0')}
           />
         </div>
       </div>
@@ -443,10 +490,10 @@ function StandingWaveWorkbench({ initial }: { readonly initial: LineState }) {
         </p>
         <p className="font-mono text-sm sm:text-base" aria-live="polite">
           <span className="text-incident-ink">
-            {sig(abs(probe.vPlus), 3)} V
+            {sig(abs(probe.vPlus), 3, locale)} V
           </span>{' '}
-          × {sig(ratio, 3)} ≈{' '}
-          <span className="font-medium">{sig(abs(probe.v), 3)} V</span>
+          × {sig(ratio, 3, locale)} ≈{' '}
+          <span className="font-medium">{sig(abs(probe.v), 3, locale)} V</span>
         </p>
       </div>
     </FigureShell>

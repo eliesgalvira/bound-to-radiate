@@ -153,7 +153,7 @@ function WaveguideFigure({
                         'V/m',
                         locale,
                       )}{' '}
-                      rms, {siIn(visual.powerW, 'W', locale)}
+                      {t('rms', 'ef.')}, {siIn(visual.powerW, 'W', locale)}
                     </>
                   )
                 }
@@ -164,7 +164,7 @@ function WaveguideFigure({
                   value={`α = ${n(loss, 3)} dB/m`}
                   detail={
                     epsilonR === 1
-                      ? 'σ = 5.8 × 10⁷ S/m'
+                      ? `σ = ${n(5.8, 1)} × 10⁷ S/m`
                       : t('conductor loss only', 'només pèrdues a les parets')
                   }
                 />

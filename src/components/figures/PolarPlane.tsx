@@ -9,6 +9,7 @@ import {
 import { Sub } from '@/components/figures/svg-text.tsx'
 import { abs, arg, complex, type Complex } from '@/domain/lines/complex.ts'
 import { reflectionAt } from '@/domain/lines/sinusoidal.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const { W, H, CX, CY, R } = PLANE
 
@@ -48,6 +49,13 @@ const ENGLISH: PlaneWords = {
   counterclockwise: 'Counterclockwise',
 }
 
+const CATALAN: PlaneWords = {
+  generator: 'Generador',
+  clockwise: 'Sentit horari',
+  load: 'Càrrega',
+  counterclockwise: 'Antihorari',
+}
+
 /** Polyline through ρ(d) from the load to d = ℓ. */
 function locusPath(rhoL: Complex, lengthWl: number, alphaPerWl: number) {
   // A second pass over a lossless circle would fill in its dashes.
@@ -82,9 +90,17 @@ function PolarPlane({
   showInput = true,
   overlay,
   underlay,
-  ariaLabel = 'Polar plane of the reflection coefficient',
-  words = ENGLISH,
+  ariaLabel,
+  words,
 }: PolarPlaneProps) {
+  const { locale, t } = useLocale()
+  const resolvedAriaLabel =
+    ariaLabel ??
+    t(
+      'Polar plane of the reflection coefficient',
+      'Pla polar del coeficient de reflexió',
+    )
+  const resolvedWords = words ?? (locale === 'en' ? ENGLISH : CATALAN)
   const drag = useRef<{ target: 'load' | 'probe'; angle: number } | null>(null)
   const rhoProbe = reflectionAt(rhoL, probeWl, alphaPerWl)
   const rhoE = reflectionAt(rhoL, lengthWl, alphaPerWl)
@@ -134,7 +150,7 @@ function PolarPlane({
     <Plot
       viewW={W}
       viewH={H}
-      ariaLabel={ariaLabel}
+      ariaLabel={resolvedAriaLabel}
       {...(interactive ? { onPointer: handlePointer } : {})}
     >
       <circle cx={CX} cy={CY} r={R} className="fill-card" />
@@ -254,7 +270,7 @@ function PolarPlane({
         textAnchor="end"
         className="plot-text-xs fill-foreground"
       >
-        {words.generator}
+        {resolvedWords.generator}
       </text>
       <text
         x={W - 8}
@@ -262,7 +278,7 @@ function PolarPlane({
         textAnchor="end"
         className="plot-text-xs fill-muted-foreground"
       >
-        {words.clockwise}
+        {resolvedWords.clockwise}
       </text>
       <path
         d={arcPath(R + 22, 102, 148)}
@@ -272,10 +288,10 @@ function PolarPlane({
         markerEnd="url(#cw-head)"
       />
       <text x={8} y={22} className="plot-text-xs fill-muted-foreground">
-        {words.load}
+        {resolvedWords.load}
       </text>
       <text x={8} y={47} className="plot-text-xs fill-muted-foreground">
-        {words.counterclockwise}
+        {resolvedWords.counterclockwise}
       </text>
 
       {/* The path ρ(d) takes from the load to the input. */}

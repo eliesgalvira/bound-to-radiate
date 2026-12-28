@@ -6,6 +6,7 @@ import {
   type RailBox,
   type TocItem,
 } from '@/components/toc-rail.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { cn } from '@/lib/utils.ts'
 
 type RailGeometry = {
@@ -285,6 +286,7 @@ function LessonToc({
   readonly activeId: string
   readonly variant: 'desktop' | 'mobile'
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const drawerRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -319,7 +321,8 @@ function LessonToc({
     0,
     items.findIndex((item) => item.id === activeId),
   )
-  const activeTitle = items[activeIndex]?.title ?? 'On this page'
+  const onThisPage = t('On this page', 'En aquesta pàgina')
+  const activeTitle = items[activeIndex]?.title ?? onThisPage
 
   if (variant === 'mobile') {
     return (
@@ -342,7 +345,10 @@ function LessonToc({
             type="button"
             aria-expanded={open}
             aria-controls="lesson-toc-popover"
-            aria-label={`On this page, section ${String(activeIndex + 1)} of ${String(items.length)}, ${plainTitle(activeTitle)}`}
+            aria-label={t(
+              `On this page, section ${String(activeIndex + 1)} of ${String(items.length)}, ${plainTitle(activeTitle)}`,
+              `En aquesta pàgina, secció ${String(activeIndex + 1)} de ${String(items.length)}, ${plainTitle(activeTitle)}`,
+            )}
             onClick={() => {
               setOpen((value) => !value)
             }}
@@ -359,7 +365,7 @@ function LessonToc({
               aria-hidden="true"
               className="min-w-0 flex-1 truncate text-foreground"
             >
-              {open ? 'On this page' : <MathText text={activeTitle} />}
+              {open ? onThisPage : <MathText text={activeTitle} />}
             </span>
             <ChevronDown
               aria-hidden="true"
@@ -392,12 +398,12 @@ function LessonToc({
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={onThisPage}
       className="sticky top-20 hidden h-[calc(100svh-6rem)] flex-col py-2 xl:flex"
     >
       <div className="mb-2.5 flex items-center gap-2 text-muted-foreground">
         <AlignLeft className="size-4 shrink-0" aria-hidden="true" />
-        <p className="text-sm font-medium">On this page</p>
+        <p className="text-sm font-medium">{onThisPage}</p>
       </div>
       <TocList items={items} activeId={activeId} />
     </nav>

@@ -6,7 +6,7 @@ import { Plot } from '@/components/figures/Plot.tsx'
 import { Sub } from '@/components/figures/svg-text.tsx'
 import {
   matchesTransientPreset,
-  transientPresets,
+  transientPresetsFor,
   type TransientState,
 } from '@/content/transient-presets.ts'
 import {
@@ -20,6 +20,7 @@ import {
   waves,
 } from '@/domain/lines/transient.ts'
 import { fixed, si, sig } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useNarrow } from '@/lib/use-narrow.ts'
 
 const T_MAX = 6
@@ -69,6 +70,8 @@ function niceMax(value: number) {
 }
 
 function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
+  const { locale, t } = useLocale()
+  const presets = transientPresetsFor(locale)
   const [state, setState] = useState(initial)
   const narrow = useNarrow()
   const { W, H, LX0, LX1, LY0, LY1, RX0, RX1, SY0, SY1 } = geometry(narrow)
@@ -90,7 +93,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
   const pick = (s: { voltage: number; current: number }) =>
     isCurrent ? s.current : s.voltage
   const unit = isCurrent ? 'A' : 'V'
-  const show = (value: number) => si(value, unit, 4)
+  const show = (value: number) => si(value, unit, 4, locale)
   const rg = rhoGenerator(circuit)
   const rl = rhoLoad(circuit)
   const launched = waves(circuit, T_MAX - 1)
@@ -102,9 +105,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
   const hasFront = Math.abs(atInput - atLoadNow) > 1e-12
   const frontX = xOfZ(front.position)
   const cursorY = yOfT(state.tT)
-  const activePreset = transientPresets.find((p) =>
-    matchesTransientPreset(state, p),
-  )
+  const activePreset = presets.find((p) => matchesTransientPreset(state, p))
 
   // One value scale for the two traces, so they can be compared by eye.
   const extremes = [
@@ -148,29 +149,38 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
   const readouts = (
     <>
       <Readout
-        label="Reflections"
+        label={t('Reflections', 'Reflexions')}
         value={
           <>
-            ρ<sub>g</sub> = {sig(rg, 4)}, ρ<sub>L</sub> = {sig(rl, 4)}
+            ρ<sub>g</sub> = {sig(rg, 4, locale)}, ρ<sub>L</sub> ={' '}
+            {sig(rl, 4, locale)}
           </>
         }
-        detail={isCurrent ? <>current uses −ρ</> : undefined}
+        detail={
+          isCurrent ? (
+            <>{t('current uses −ρ', 'el corrent fa servir −ρ')}</>
+          ) : undefined
+        }
       />
       <Readout
-        label="First wave"
+        label={t('First wave', 'Primera ona')}
         value={<>{waveLabel(firstWave(circuit), 1)}</>}
-        detail={<>Z₀ = {fixed(state.z0, 0)} Ω</>}
+        detail={<>Z₀ = {fixed(state.z0, 0, locale)} Ω</>}
       />
       <Readout
-        label="Steady state"
-        value={steady === null ? 'No steady state' : show(steady)}
+        label={t('Steady state', 'Règim permanent')}
+        value={
+          steady === null
+            ? t('No steady state', 'Sense règim permanent')
+            : show(steady)
+        }
         detail={
           steady === null ? (
             '|ρg ρL| = 1'
           ) : (
             <>
-              R<sub>g</sub> = {fixed(state.rg, 1)} Ω, R<sub>L</sub> ={' '}
-              {fixed(state.rl, 1)} Ω
+              R<sub>g</sub> = {fixed(state.rg, 1, locale)} Ω, R<sub>L</sub> ={' '}
+              {fixed(state.rl, 1, locale)} Ω
             </>
           )
         }
@@ -182,9 +192,9 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-          Exam presets
+          {t('Exam presets', "Casos d'examen")}
         </span>
-        {transientPresets.map((preset) => (
+        {presets.map((preset) => (
           <Chip
             key={preset.id}
             active={activePreset?.id === preset.id}
@@ -203,34 +213,34 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
       ) : null}
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         <SliderControl
-          label="Source $R_g$"
+          label={t('Source $R_g$', 'Generador $R_g$')}
           value={state.rg}
           min={0}
           max={300}
           step={0.5}
-          display={`${fixed(state.rg, 1)} Ω`}
+          display={`${fixed(state.rg, 1, locale)} Ω`}
           onChange={(value) => {
             set({ rg: value })
           }}
         />
         <SliderControl
-          label="Load $R_L$"
+          label={t('Load $R_L$', 'Càrrega $R_L$')}
           value={state.rl}
           min={0}
           max={300}
           step={0.5}
-          display={`${fixed(state.rl, 1)} Ω`}
+          display={`${fixed(state.rl, 1, locale)} Ω`}
           onChange={(value) => {
             set({ rl: value })
           }}
         />
         <SliderControl
-          label="Step $V_g$"
+          label={t('Step $V_g$', 'Graó $V_g$')}
           value={state.vg}
           min={1}
           max={20}
           step={0.5}
-          display={`${fixed(state.vg, 1)} V`}
+          display={`${fixed(state.vg, 1, locale)} V`}
           onChange={(vg) => {
             set({ vg })
           }}
@@ -238,7 +248,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Segmented
-          label="Characteristic impedance"
+          label={t('Characteristic impedance', 'Impedància característica')}
           value={String(state.z0)}
           options={[
             { value: '50', label: 'Z0 = 50 Ω' },
@@ -256,26 +266,26 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
     <FigureShell
       id="workbench"
       number="02"
-      title="Bounce diagram"
+      title={t('Bounce diagram', 'Diagrama de rebots')}
       aside={
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex gap-2">
             <Chip active={state.rl === 0} onClick={() => set({ rl: 0 })}>
-              Short
+              {t('Short', 'Curtcircuit')}
             </Chip>
             <Chip
               active={state.rl === state.z0}
               onClick={() => set({ rl: state.z0 })}
             >
-              Match load
+              {t('Match load', 'Adapta càrrega')}
             </Chip>
           </div>
           <Segmented
-            label="Quantity"
+            label={t('Quantity', 'Magnitud')}
             value={state.quantity}
             options={[
-              { value: 'current', label: 'Current' },
-              { value: 'voltage', label: 'Voltage' },
+              { value: 'current', label: t('Current', 'Corrent') },
+              { value: 'voltage', label: t('Voltage', 'Tensió') },
             ]}
             onChange={(quantity) => set({ quantity })}
           />
@@ -288,7 +298,10 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
         <Plot
           viewW={W}
           viewH={H}
-          ariaLabel="Bounce diagram: position across, time upward. Load history on the right, snapshot along the line below."
+          ariaLabel={t(
+            'Bounce diagram: position across, time upward. Load history on the right, snapshot along the line below.',
+            'Diagrama de rebots: posició en horitzontal, temps cap amunt. Evolució a la càrrega a la dreta i perfil al llarg de la línia a sota.',
+          )}
           onPointer={handlePointer}
         >
           <defs>
@@ -334,8 +347,8 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
             </g>
           ))}
           {[
-            { x: LX0, label: 'Generator', sub: 'g', rho: rg },
-            { x: LX1, label: 'Load', sub: 'L', rho: rl },
+            { x: LX0, label: t('Generator', 'Generador'), sub: 'g', rho: rg },
+            { x: LX1, label: t('Load', 'Càrrega'), sub: 'L', rho: rl },
           ].map(({ x, label, sub, rho }) => (
             <g key={sub} textAnchor={x === LX0 ? 'start' : 'end'}>
               <line
@@ -359,7 +372,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
                 className="plot-text-sm fill-muted-foreground"
               >
                 {isCurrent ? '−' : ''}ρ<Sub>{sub}</Sub> ={' '}
-                {sig(isCurrent ? -rho : rho, narrow ? 2 : 3)}
+                {sig(isCurrent ? -rho : rho, narrow ? 2 : 3, locale)}
               </text>
             </g>
           ))}
@@ -422,7 +435,9 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
               y={LY1 - 40}
               className="plot-text fill-foreground font-medium"
             >
-              {narrow ? 'History' : 'Load history'}
+              {narrow
+                ? t('History', 'Càrrega')
+                : t('Load history', 'Evolució a la càrrega')}
             </text>
             <text
               x={(RX0 + RX1) / 2}
@@ -455,7 +470,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
             y={LY0 + 20}
             className="plot-text-xs fill-muted-foreground"
           >
-            {si(vMin, unit, 2)}
+            {si(vMin, unit, 2, locale)}
           </text>
           <text
             x={RX1}
@@ -463,7 +478,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
             textAnchor="end"
             className="plot-text-xs fill-muted-foreground"
           >
-            {si(vMax, unit, 2)}
+            {si(vMax, unit, 2, locale)}
           </text>
 
           {/* Project the moving edge onto the simultaneous spatial trace. */}
@@ -540,7 +555,7 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
               y={SY1 + 16}
               className="plot-text fill-cursor font-medium"
             >
-              t = {fixed(state.tT, 2)}T
+              t = {fixed(state.tT, 2, locale)}T
             </text>
             <text
               x={(RX0 + RX1) / 2}
@@ -548,34 +563,34 @@ function BounceWorkbench({ initial }: { readonly initial: TransientState }) {
               className="plot-text-xs fill-muted-foreground"
             >
               {hasFront && activePreset !== undefined
-                ? `z = ${sig(activePreset.lengthM * front.position)} m`
+                ? `z = ${sig(activePreset.lengthM * front.position, 4, locale)} m`
                 : hasFront
                   ? front.forward
-                    ? 'To load →'
-                    : '← To source'
-                  : 'No echo'}
+                    ? t('To load →', 'Cap a la càrrega →')
+                    : t('← To source', '← Cap al generador')
+                  : t('No echo', 'Sense eco')}
             </text>
           </g>
         </Plot>
       </div>
       <div className="grid items-center gap-x-8 gap-y-2 border-t border-border bg-muted/75 px-4 py-2 sm:grid-cols-[1fr_auto] sm:px-5">
         <SliderControl
-          label="Time $t$"
+          label={t('Time $t$', 'Temps $t$')}
           value={state.tT}
           min={0}
           max={T_MAX}
           step={0.01}
           display={
             activePreset === undefined
-              ? `${fixed(state.tT, 2)}T`
-              : `${fixed(state.tT, 2)}T ≈ ${si(activePreset.tripSeconds * state.tT, 's')}`
+              ? `${fixed(state.tT, 2, locale)}T`
+              : `${fixed(state.tT, 2, locale)}T ≈ ${si(activePreset.tripSeconds * state.tT, 's', 4, locale)}`
           }
           onChange={(tT) => set({ tT })}
         />
         <div className="flex gap-2">
           {[0, 1, 2, 3].map((tT) => (
             <Chip key={tT} active={state.tT === tT} onClick={() => set({ tT })}>
-              {tT === 0 ? 'Start' : tT === 1 ? 'T' : `${tT}T`}
+              {tT === 0 ? t('Start', 'Inici') : tT === 1 ? 'T' : `${tT}T`}
             </Chip>
           ))}
         </div>

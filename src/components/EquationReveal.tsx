@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MathBlock, MathText } from '@/components/MathText.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { cn } from '@/lib/utils.ts'
 
 type EquationRevealProps = {
@@ -15,6 +16,7 @@ function EquationReveal({
   equation,
   className,
 }: EquationRevealProps) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   return (
     <div
@@ -35,7 +37,9 @@ function EquationReveal({
           }}
           className="shrink-0 rounded-sm border border-border-strong bg-card px-3 py-2 text-[13px] text-foreground hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {open ? 'Hide formula' : 'Show formula'}
+          {open
+            ? t('Hide formula', 'Amaga la fórmula')
+            : t('Show formula', 'Mostra la fórmula')}
         </button>
       </div>
       {open ? (

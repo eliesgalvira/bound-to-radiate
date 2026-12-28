@@ -11,6 +11,7 @@ import {
   type LineSolution,
 } from '@/domain/lines/sinusoidal.ts'
 import { fixed, sig } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useAnimationPhase } from '@/lib/use-animation-phase.ts'
 import { useNarrow } from '@/lib/use-narrow.ts'
 
@@ -78,6 +79,7 @@ function TransmissionLine({
   readonly playing: boolean
   readonly folded: boolean
 }) {
+  const { locale, t } = useLocale()
   const narrow = useNarrow()
   const phase = useAnimationPhase(playing, 3200)
   const width = narrow ? 420 : 1000
@@ -109,7 +111,10 @@ function TransmissionLine({
     <Plot
       viewW={width}
       viewH={height}
-      ariaLabel={`A matched generator drives a 300 ohm line. The black voltage is the sum of the incident wave and the dashed returning wave. ${fixed(100 * reflected, 2)} percent of the power returns.`}
+      ariaLabel={t(
+        `A matched generator drives a 300 ohm line. The black voltage is the sum of the incident wave and the dashed returning wave. ${fixed(100 * reflected, 2, locale)} percent of the power returns.`,
+        `Un generador adaptat alimenta una línia de 300 ohms. La tensió negra és la suma de l'ona incident i l'ona reflectida discontínua. Un ${fixed(100 * reflected, 2, locale)} per cent de la potència torna.`,
+      )}
     >
       <defs>
         <pattern
@@ -185,7 +190,7 @@ function TransmissionLine({
       </g>
       <g className="plot-text font-medium">
         <text x={source} y={cy - rail - 16} className="fill-incident-ink">
-          Incident →
+          {t('Incident →', 'Incident →')}
         </text>
         <text
           x={end - 6}
@@ -193,10 +198,10 @@ function TransmissionLine({
           textAnchor="end"
           className="fill-reflected"
         >
-          ← Reflected
+          {t('← Reflected', '← Reflectida')}
         </text>
         <text x={source} y={cy + rail + 28} className="fill-total">
-          {narrow ? 'Total' : 'Total voltage'}
+          {narrow ? 'Total' : t('Total voltage', 'Tensió total')}
         </text>
         <text
           x={end - 6}
@@ -204,7 +209,7 @@ function TransmissionLine({
           className="fill-muted-foreground"
           textAnchor="end"
         >
-          300 Ω twin-lead
+          {t('300 Ω twin-lead', 'Línia bifilar 300 Ω')}
         </text>
         <text
           x={(width + arm) / 2}
@@ -212,7 +217,7 @@ function TransmissionLine({
           textAnchor="middle"
           className="plot-halo fill-incident-ink"
         >
-          {narrow ? 'Radiation' : 'Radiation →'}
+          {narrow ? t('Radiation', 'Radiació') : t('Radiation →', 'Radiació →')}
         </text>
       </g>
     </Plot>
@@ -220,6 +225,7 @@ function TransmissionLine({
 }
 
 function HeroFigure() {
+  const { locale, t } = useLocale()
   const [antenna, setAntenna] = useState<Antenna>('dipole')
   const [playing, setPlaying] = useState(
     () =>
@@ -246,19 +252,19 @@ function HeroFigure() {
   const precision = reflected < 1 ? 2 : 1
   return (
     <FigureShell
-      title="Which antenna radiates more?"
+      title={t('Which antenna radiates more?', 'Quina antena radia més?')}
       number="01"
       aside={
         <div className="flex items-center justify-between gap-2 sm:gap-4 max-sm:w-full">
           <Segmented
-            label="Antenna"
+            label={t('Antenna', 'Antena')}
             value={antenna}
             options={[
               {
                 value: 'dipole',
                 label: (
                   <>
-                    Dipole{' '}
+                    {t('Dipole', 'Dipol')}{' '}
                     <span className="whitespace-nowrap font-mono text-xs">
                       {antennaOhms.dipole} Ω
                     </span>
@@ -269,7 +275,7 @@ function HeroFigure() {
                 value: 'folded',
                 label: (
                   <>
-                    Folded dipole{' '}
+                    {t('Folded dipole', 'Dipol plegat')}{' '}
                     <span className="whitespace-nowrap font-mono text-xs">
                       {antennaOhms.folded} Ω
                     </span>
@@ -280,7 +286,7 @@ function HeroFigure() {
             onChange={setAntenna}
           />
           <PlayButton
-            label="wave"
+            label={t('wave', 'ona')}
             playing={playing}
             onToggle={() => setPlaying(!playing)}
           />
@@ -297,32 +303,35 @@ function HeroFigure() {
         className="grid grid-cols-[0.92fr_1.08fr] items-center border-t border-border bg-background/80 md:grid-cols-[1fr_1.2fr_2.4fr]"
       >
         <div className="px-3 py-3 sm:px-6 sm:py-4">
-          <p className="text-[13px] text-muted-foreground">Reflection</p>
+          <p className="text-[13px] text-muted-foreground">
+            {t('Reflection', 'Reflexió')}
+          </p>
           <p className="mt-1 font-mono text-lg font-medium">
-            <MathText text={tex`$|\rho|$`} /> = {fixed(abs(solution.rhoL), 3)}
+            <MathText text={tex`$|\rho|$`} /> ={' '}
+            {fixed(abs(solution.rhoL), 3, locale)}
           </p>
         </div>
         <div className="border-l border-border px-3 py-3 sm:px-6 sm:py-4">
           <p className="text-[13px] text-muted-foreground">
-            Standing-wave ratio
+            {t('Standing-wave ratio', "Relació d'ona estacionària")}
           </p>
           <p className="mt-1 font-mono text-lg font-medium">
-            ROE = {sig(solution.vswrLoad, 3)}
+            ROE = {sig(solution.vswrLoad, 3, locale)}
           </p>
         </div>
         <div className="border-border px-4 py-3 max-md:col-span-2 max-md:border-t md:border-l sm:px-6 sm:py-5">
           <div className="flex justify-between gap-2 text-[13px] sm:text-sm">
             <span className="text-incident-ink">
               <span className="font-mono text-base font-medium sm:text-lg">
-                {fixed(radiated, precision)}%
+                {fixed(radiated, precision, locale)}%
               </span>{' '}
-              radiated
+              {t('radiated', 'radiat')}
             </span>
             <span className="text-right text-reflected">
               <span className="font-mono text-base font-medium sm:text-lg">
-                {fixed(reflected, precision)}%
+                {fixed(reflected, precision, locale)}%
               </span>{' '}
-              reflected
+              {t('reflected', 'reflectit')}
             </span>
           </div>
           <div

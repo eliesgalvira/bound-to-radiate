@@ -4,6 +4,7 @@ import { DrillFigure } from '@/components/drill/DrillFigure.tsx'
 import type { Locale } from '@/content/drill-types.ts'
 import { getDrills } from '@/content/drills.ts'
 import { DrillSessionContext } from '@/lib/drill-session.ts'
+import { LocaleContext } from '@/lib/locale-context.ts'
 
 function session(locale: Locale) {
   return {
@@ -35,9 +36,11 @@ describe('drill figures', () => {
         ]
         for (const state of states) {
           const html = renderToString(
-            <DrillSessionContext.Provider value={session(locale)}>
-              <DrillFigure visual={drill.visual} {...state} />
-            </DrillSessionContext.Provider>,
+            <LocaleContext.Provider value={locale}>
+              <DrillSessionContext.Provider value={session(locale)}>
+                <DrillFigure visual={drill.visual} {...state} />
+              </DrillSessionContext.Provider>
+            </LocaleContext.Provider>,
           )
           expect(html).not.toMatch(/NaN|undefined|Infinity/)
           expect(html).not.toContain('katex-error')

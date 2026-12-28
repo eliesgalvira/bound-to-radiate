@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
 import { MathText } from '@/components/MathText.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { cn } from '@/lib/utils.ts'
 
 type PredictionPromptProps = {
@@ -24,6 +25,7 @@ function PredictionPrompt({
   explanation,
   action,
 }: PredictionPromptProps) {
+  const { t } = useLocale()
   const [chosen, setChosen] = useState<number | null>(null)
   return (
     <section id={id} className="plate my-10 px-4 py-5 sm:px-6">
@@ -54,9 +56,15 @@ function PredictionPrompt({
             >
               {picked ? (
                 right ? (
-                  <Check className="h-4 w-4" aria-label="right" />
+                  <Check
+                    className="h-4 w-4"
+                    aria-label={t('right', 'correcte')}
+                  />
                 ) : (
-                  <X className="h-4 w-4" aria-label="wrong" />
+                  <X
+                    className="h-4 w-4"
+                    aria-label={t('wrong', 'incorrecte')}
+                  />
                 )
               ) : null}
               <MathText text={option} />
@@ -68,7 +76,9 @@ function PredictionPrompt({
         <div className="mt-4 border-t border-border pt-4" aria-live="polite">
           <p className="max-w-[68ch] text-[16px] leading-7">
             <span className="font-medium">
-              {chosen === correct ? 'Correct. ' : 'Not quite. '}
+              {chosen === correct
+                ? t('Correct. ', 'Correcte. ')
+                : t('Not quite. ', 'No del tot. ')}
             </span>
             <MathText text={explanation} />
           </p>

@@ -10,6 +10,7 @@ import {
 } from '@/domain/antennas/arrays.ts'
 import { toDb } from '@/domain/antennas/decibels.ts'
 import { fixed } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const W = 460
 const CX = 230
@@ -26,6 +27,7 @@ function ArrayFigure({
   readonly number: string
   readonly title: string
 }) {
+  const { locale, t } = useLocale()
   const [n, setN] = useState(4)
   const [spacingWl, setSpacing] = useState(0.5)
   const [phaseDeg, setPhase] = useState(0)
@@ -53,30 +55,36 @@ function ArrayFigure({
       readouts={
         <>
           <Readout
-            label="Main direction"
+            label={t('Main direction', 'Direcció principal')}
             value={
               aimed
-                ? `ψ = ${fixed((Math.acos(clamp(cosine, -1, 1)) * 180) / Math.PI, 1)}°`
-                : 'none in phase'
+                ? `ψ = ${fixed((Math.acos(clamp(cosine, -1, 1)) * 180) / Math.PI, 1, locale)}°`
+                : t('none in phase', 'cap en fase')
             }
-            detail="cosψ = −δ/(2πd/λ), from the row"
+            detail={t(
+              'cosψ = −δ/(2πd/λ), from the row',
+              'cosψ = −δ/(2πd/λ), des de la fila',
+            )}
           />
           <Readout
-            label="Directivity (isotropic)"
-            value={`D = ${fixed(directivity, 2)}`}
-            detail={`${fixed(toDb(directivity), 2)} dB`}
+            label={t('Directivity (isotropic)', 'Directivitat (isòtropa)')}
+            value={`D = ${fixed(directivity, 2, locale)}`}
+            detail={`${fixed(toDb(directivity), 2, locale)} dB`}
           />
           <Readout
-            label="Grating lobes"
-            value={grating ? 'yes' : 'none'}
-            detail="none while d < λ/(1 + |cosψ|)"
+            label={t('Grating lobes', 'Lòbuls de difracció')}
+            value={grating ? t('yes', 'sí') : t('none', 'cap')}
+            detail={t(
+              'none while d < λ/(1 + |cosψ|)',
+              'cap mentre d < λ/(1 + |cosψ|)',
+            )}
           />
         </>
       }
       controls={
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
           <SliderControl
-            label="Elements $N$"
+            label={t('Elements $N$', 'Elements $N$')}
             value={n}
             min={2}
             max={12}
@@ -85,28 +93,35 @@ function ArrayFigure({
             onChange={setN}
           />
           <SliderControl
-            label="Spacing $d$"
+            label={t('Spacing $d$', 'Espaiat $d$')}
             value={spacingWl}
             min={0.1}
             max={1.5}
             step={0.01}
-            display={`${fixed(spacingWl, 2)}λ`}
+            display={`${fixed(spacingWl, 2, locale)}λ`}
             onChange={setSpacing}
           />
           <SliderControl
-            label="Phase step $\delta$"
+            label={t('Phase step $\\delta$', 'Desfasament $\\delta$')}
             value={phaseDeg}
             min={-180}
             max={180}
             step={1}
-            display={`${fixed(phaseDeg, 0)}°`}
+            display={`${fixed(phaseDeg, 0, locale)}°`}
             onChange={setPhase}
           />
         </div>
       }
     >
       <div className="mx-auto max-w-[520px] p-3 sm:p-4">
-        <Plot viewW={W} viewH={410} ariaLabel="Power pattern of the array">
+        <Plot
+          viewW={W}
+          viewH={410}
+          ariaLabel={t(
+            'Power pattern of the array',
+            "Diagrama de potència de l'agrupació",
+          )}
+        >
           {[0.5, 1].map((r) => (
             <circle
               key={r}
@@ -160,7 +175,7 @@ function ArrayFigure({
             textAnchor="middle"
             className="plot-text-xs fill-muted-foreground"
           >
-            array elements
+            {t('array elements', "elements de l'agrupació")}
           </text>
         </Plot>
       </div>

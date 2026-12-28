@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
 import { Segmented } from '@/components/controls.tsx'
 import { DrillFigure } from '@/components/drill/DrillFigure.tsx'
@@ -10,11 +9,10 @@ import type {
   DrillPart,
   DrillSource,
   DrillTopic,
-  Locale,
 } from '@/content/drill-types.ts'
 import { getDrills } from '@/content/drills.ts'
 import { asked, FINALS } from '@/content/finals.ts'
-import { workedProblems } from '@/content/problems.ts'
+import { workedProblemsFor } from '@/content/problems.ts'
 import {
   partKey,
   tally,
@@ -22,6 +20,7 @@ import {
   type DrillMode,
   type ScoreTally,
 } from '@/lib/drill-session.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
 import { useWide } from '@/lib/use-wide.ts'
 import { cn } from '@/lib/utils.ts'
 
@@ -107,22 +106,6 @@ function ScoreLine({
   )
 }
 
-function LanguageToggle() {
-  const { locale, setLocale } = useDrillSession()
-  return (
-    <Segmented<Locale>
-      label="Language / Idioma"
-      value={locale}
-      onChange={setLocale}
-      size="sm"
-      options={[
-        { value: 'en', label: 'EN' },
-        { value: 'ca', label: 'CA' },
-      ]}
-    />
-  )
-}
-
 function ModeBar({ drills }: { readonly drills: readonly Drill[] }) {
   const { t, mode, setMode, outcomes, reset } = useDrillSession()
   const keys = drills.flatMap((d) => d.parts.map((p) => partKey(d.id, p.id)))
@@ -166,12 +149,9 @@ function DrillHub() {
       lang={locale}
       className="mx-auto max-w-[1120px] px-4 pb-24 pt-8 sm:px-6 sm:pt-10"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[11.5px] uppercase tracking-[0.09em] text-muted-foreground">
-          {t('Exam drill', "Simulacre d'examen")}
-        </p>
-        <LanguageToggle />
-      </div>
+      <p className="font-mono text-[11.5px] uppercase tracking-[0.09em] text-muted-foreground">
+        {t('Exam drill', "Simulacre d'examen")}
+      </p>
       <h1 className="mt-1.5 font-serif text-[30px] font-semibold leading-tight sm:text-[38px]">
         {t(
           'Exam problems, one part at a time',
@@ -273,18 +253,18 @@ function AskedInFinals() {
 }
 
 function WorkedOnTheLine() {
-  const { t } = useDrillSession()
+  const { t, locale } = useDrillSession()
+  const problems = workedProblemsFor(locale)
   return (
     <section className="mt-10">
       <h2 className="font-serif text-[22px] font-semibold">
         {t('Worked on the line', 'Resolts sobre la línia')}
       </h2>
       <ul className="mt-3 divide-y divide-border border-y border-border">
-        {workedProblems.map((problem) => (
+        {problems.map((problem) => (
           <li key={problem.id}>
             <Link
               to={`/exams/${problem.id}`}
-              lang="en"
               className={cn('block py-3.5 hover:bg-card/70', focusRing)}
             >
               <span className="block text-[16.5px] font-medium">
@@ -332,7 +312,7 @@ function DrillView({ drill }: { readonly drill: Drill }) {
       </p>
     ) : (
       <DrillFigure
-        key={`${drill.id}/${active?.id ?? ''}/${locale}/${mode}/${String(resets)}`}
+        key={`${drill.id}/${active?.id ?? ''}/${mode}/${String(resets)}`}
         visual={drill.visual}
         {...(active?.preset === undefined ? {} : { preset: active.preset })}
         {...(active?.focus === undefined ? {} : { focus: active.focus })}
@@ -360,31 +340,28 @@ function DrillView({ drill }: { readonly drill: Drill }) {
             <span aria-hidden="true">/</span>
             <span className="text-foreground">{drill.code}</span>
           </nav>
-          <div className="flex flex-wrap items-center gap-3">
-            <nav
-              aria-label={t('Problems', 'Problemes')}
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {drills.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/exams/${item.id}`}
-                  aria-current={item.id === drill.id ? 'page' : undefined}
-                  title={item.title}
-                  className={cn(
-                    'rounded-md border px-2 py-0.5 font-mono text-[12px] transition-colors',
-                    focusRing,
-                    item.id === drill.id
-                      ? 'border-foreground bg-foreground text-card'
-                      : 'border-border-strong bg-card text-foreground hover:border-foreground',
-                  )}
-                >
-                  {item.code}
-                </Link>
-              ))}
-            </nav>
-            <LanguageToggle />
-          </div>
+          <nav
+            aria-label={t('Problems', 'Problemes')}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {drills.map((item) => (
+              <Link
+                key={item.id}
+                to={`/exams/${item.id}`}
+                aria-current={item.id === drill.id ? 'page' : undefined}
+                title={item.title}
+                className={cn(
+                  'rounded-md border px-2 py-0.5 font-mono text-[12px] transition-colors',
+                  focusRing,
+                  item.id === drill.id
+                    ? 'border-foreground bg-foreground text-card'
+                    : 'border-border-strong bg-card text-foreground hover:border-foreground',
+                )}
+              >
+                {item.code}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         <p className="mt-6 font-mono text-[11.5px] uppercase tracking-[0.09em] text-muted-foreground">
@@ -439,7 +416,7 @@ function DrillView({ drill }: { readonly drill: Drill }) {
         <ol className="space-y-3" aria-label={t('Parts', 'Apartats')}>
           {drill.parts.map((part, i) => (
             <DrillPartCard
-              key={`${part.id}/${locale}`}
+              key={part.id}
               drillId={drill.id}
               part={part}
               waitsFor={waitsFor(part)}
