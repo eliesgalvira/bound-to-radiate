@@ -284,8 +284,8 @@ function MatchingPage() {
         ]}
         traps={[
           t(
-            tex`Official December 2026 formula sheet misprint: it prints $\ell = \frac{\lambda}{4}(\ldots)$ with angles in radians. The correct prefactor is $\frac{\lambda}{4\pi}$ (sanity check: a phase turn of $\pi$ radians corresponds to $\lambda/4$).`,
-            tex`Errata al formulari oficial de desembre de 2026: hi surt imprès $\ell = \frac{\lambda}{4}(\ldots)$ amb angles en radians. El factor correcte és $\frac{\lambda}{4\pi}$ (comprovació ràpida: un gir de fase de $\pi$ radians correspon a $\lambda/4$).`,
+            tex`Angle units: in $\ell = \frac{\lambda}{4\pi}(\ldots)$, every angle goes in radians (the official Autumn 2026-27 formula sheet uses the correct $\lambda/(4\pi)$ factor; a turn of $\pi$ rad equals $\lambda/4$).`,
+            tex`Unitats d'angle: a $\ell = \frac{\lambda}{4\pi}(\ldots)$ tots els angles van en radians (el formulari oficial de tardor 2026-27 ja porta el factor correcte $\lambda/(4\pi)$; un gir de $\pi$ rad equival a $\lambda/4$).`,
           ),
           t(
             tex`Element sign: $\bar B_1$ is the line's susceptance, so the stub or lumped shunt must supply $-\bar B_1$.`,

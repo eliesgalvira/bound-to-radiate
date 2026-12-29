@@ -540,8 +540,8 @@ function stubMatch(locale: Locale): Drill {
         equation: tex`\ell = \frac{\lambda}{4\pi}\left(\frac{\pi}{2} + \arctan\frac{|\bar B_1|}{2} + \varphi_L\right) \qquad \bar B_1 > 0`,
         result: tex`\ell = \frac{${n(landing, 1)}^\circ - ${n(-argDeg(rho), 1)}^\circ}{720^\circ}\,\lambda = ${n(amount(line), 4)}\,\lambda`,
         trap: t(
-          tex`The December 2026 sheet prints $\lambda/4$ in front of this bracket. With the angles in radians the factor has to be $\lambda/(4\pi)$, because $4\pi$ is the turn of $\rho$ in one wavelength.`,
-          tex`El formulari de desembre de 2026 imprimeix $\lambda/4$ davant d'aquest parèntesi. Amb els angles en radians el factor ha de ser $\lambda/(4\pi)$, perquè $4\pi$ és el gir de $\rho$ en una longitud d'ona.`,
+          tex`Keep every angle inside the bracket in radians, with the $\lambda/(4\pi)$ factor from the official Autumn 2026-27 formula sheet ($4\pi$ is the turn of $\rho$ in one wavelength).`,
+          tex`Posa tots els angles del parèntesi en radians, amb el factor $\lambda/(4\pi)$ del formulari oficial de tardor 2026-27 ($4\pi$ és el gir de $\rho$ en una longitud d'ona).`,
         ),
         preset: { solution: 0, stage: 1 },
         focus: 'first',

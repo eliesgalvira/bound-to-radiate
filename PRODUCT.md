@@ -44,7 +44,7 @@ Recurring mistakes the lessons target:
 - Mixing peak and rms phasors in power formulas.
 - Confusing λ/2 (maximum to maximum) with λ/4 (maximum to minimum).
 - Giving a stub the sign of $\bar B_1$. The line shows $\bar B_1$ and the stub needs the opposite.
-- Trusting the December 2026 formula sheet on $\ell = \frac{\lambda}{4}(\ldots)$ with angles in radians. The factor is $\lambda/(4\pi)$.
+- Plugging degrees into $\ell = \frac{\lambda}{4\pi}(\ldots)$ instead of radians (the official Autumn 2026-27 formula sheet uses the correct $\lambda/(4\pi)$ factor).
 - Counting an ohmic loss twice in $S/N$, once in the noise temperature and once in the signal.
 
 ## Not doing
